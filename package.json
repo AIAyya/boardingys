@@ -1,0 +1,10 @@
+{
+  "name": "boardingys",
+  "private": true,
+  "scripts": {
+    "openspec": "openspec"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.3.0"
+  }
+}
