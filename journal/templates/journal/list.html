@@ -1,0 +1,67 @@
+{% extends 'journal/base.html' %}
+{% block title %}Дневник катаний{% endblock %}
+{% block content %}
+<div class="journal-page">
+  <div class="journal-head">
+    <h1>Дневник катаний<span class="title-dot">.</span></h1>
+    <div class="journal-actions">
+      <a class="btn btn-secondary" href="{% url 'journal:import' %}">Импорт заметок</a>
+      <a class="btn btn-primary" href="{% url 'journal:new' %}">{% include 'icon.html' with name='plus' %} Записать катание</a>
+    </div>
+  </div>
+  <section class="journal-summary" aria-label="Итоги катаний">
+    <div class="journal-summary-stats">
+      <div>{% include 'icon.html' with name='clock' %}<span>Время на склоне</span><strong>{{ total_time }}</strong></div>
+      <div>{% include 'icon.html' with name='mountain' %}<span>Катаний</span><strong>{{ total_count }}</strong></div>
+    </div>
+    <form method="get" class="journal-season">
+      <label for="journal-season">Период</label>
+      <div>
+        <select id="journal-season" name="season">
+          {% for season in seasons %}<option{% if selected == season %} selected{% endif %} value="{{ season }}">Сезон {{ season }}</option>{% endfor %}
+          <option value="all"{% if selected == 'all' %} selected{% endif %}>Всё время</option>
+        </select>
+        <button type="submit" class="btn btn-secondary">Показать</button>
+      </div>
+    </form>
+  </section>
+  {% if invitations %}<section class="journal-panel journal-invitations" aria-labelledby="journal-invitations-heading">
+    <h2 id="journal-invitations-heading">Вас отметили</h2>
+    {% for ride in invitations %}
+      <div class="journal-row">
+        <div class="journal-row-icon">{% include 'icon.html' with name='friends' %}</div>
+        <div class="journal-row-copy"><a href="{{ ride.get_absolute_url }}">{{ ride.place }}</a><span>{{ ride.date_label }} · {{ ride.owner.first_name|default:ride.owner.username }}</span></div>
+        <a class="journal-text-link" href="{% url 'journal:join' ride.pk %}">Я тоже катался {% include 'icon.html' with name='arrow' %}</a>
+      </div>
+    {% endfor %}
+  </section>{% endif %}
+  <section class="journal-panel" aria-labelledby="journal-list-heading">
+    <div class="journal-panel-head"><h2 id="journal-list-heading">Мои катания</h2><a class="journal-text-link" href="{% url 'journal:gear' %}">Мой сетап {% include 'icon.html' with name='arrow' %}</a></div>
+    {% for item, companions in rows %}
+      <a class="journal-row journal-row-link" href="{{ item.ride.get_absolute_url }}">
+        <span class="journal-row-icon">{% include 'icon.html' with name='mountain' %}</span>
+        <span class="journal-row-copy"><strong>{{ item.ride.place }}</strong><span>{{ item.ride.date_label }}{% if companions %} · {{ companions }}{% endif %}</span></span>
+        <strong class="journal-row-time">{{ item.duration_label }}</strong>{% include 'icon.html' with name='chevron' %}
+      </a>
+    {% empty %}
+      <div class="journal-empty"><span class="journal-row-icon">{% include 'icon.html' with name='mountain' %}</span>
+        <h3>Катаний за этот период пока нет</h3>
+        <p>Запишите место, дату и своё время на склоне.</p>
+        <a class="btn btn-primary" href="{% url 'journal:new' %}">Записать катание</a>
+      </div>
+    {% endfor %}
+  </section>
+  {% if page.has_other_pages %}<nav class="journal-pagination" aria-label="Страницы дневника">
+    {% if page.has_previous %}<a class="btn btn-secondary" href="?season={{ selected|urlencode }}&amp;page={{ page.previous_page_number }}">Раньше</a>{% endif %}
+    <span>{{ page.number }} из {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-secondary" href="?season={{ selected|urlencode }}&amp;page={{ page.next_page_number }}">Дальше</a>{% endif %}
+  </nav>{% endif %}
+  {% if imported_notes %}<section class="journal-panel journal-detail-panel">
+    <h2>Дополнения из заметок</h2>
+    {% for note in imported_notes %}<details class="journal-revision">
+      <summary>Импорт от {{ note.created_at|date:'d.m.Y · H:i' }}</summary>
+      <div class="journal-note">{{ note.text|linebreaksbr }}</div>
+    </details>{% endfor %}
+  </section>{% endif %}
+</div>
+{% endblock %}

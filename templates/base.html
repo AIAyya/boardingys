@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f3"><link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<title>{% block title %}Обзор{% endblock %} · Boardlog</title>
+<link rel="stylesheet" href="{% static 'boardlog.css' %}">{% block extra_head %}{% endblock %}
+<script src="{% static 'shell.js' %}" defer></script>
+</head><body>
+<a class="skip" href="#main">К содержанию</a>
+<div class="mobile-head"><a href="/" class="brand" aria-label="Boardlog, обзор">{% include "brand.html" %}</a><button type="button" class="menu-button" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">{% include "icon.html" with name="menu" %}</button></div>
+<button type="button" class="backdrop" tabindex="-1" aria-label="Закрыть меню" hidden></button>
+<aside id="sidebar" class="sidebar">
+<a href="/" class="brand desktop-brand" aria-label="Boardlog, обзор">{% include "brand.html" %}</a>
+<button class="menu-close" type="button" aria-label="Закрыть меню">{% include "icon.html" with name="close" %}</button>
+<nav aria-label="Основная навигация">
+<div class="nav-caption">КАБИНЕТ</div>
+<a class="nav-link{% if request.path == '/' %} selected{% endif %}" href="/">{% include 'icon.html' with name='overview' %}<span>Обзор</span></a>
+<a class="nav-link{% if request.resolver_match.namespace == 'journal' and '/gear/' not in request.path %} selected{% endif %}" href="/journal/">{% include 'icon.html' with name='book' %}<span>Дневник</span></a>
+<a class="nav-link{% if request.resolver_match.namespace == 'progression' %} selected{% endif %}" href="/progress/">{% include 'icon.html' with name='trend' %}<span>Мой прогресс</span></a>
+<a class="nav-link{% if '/gear/' in request.path %} selected{% endif %}" href="/journal/gear/">{% include 'icon.html' with name='board' %}<span>Мой сетап</span></a>
+<div class="nav-caption divided">КОМАНДА</div>
+<a class="nav-link{% if request.resolver_match.namespace == 'trips' and '/friends/' not in request.path %} selected{% endif %}" href="/trips/">{% include 'icon.html' with name='mountain' %}<span>Поездки</span></a>
+<a class="nav-link{% if '/friends/' in request.path %} selected{% endif %}" href="/trips/friends/">{% include 'icon.html' with name='friends' %}<span>Друзья</span></a>
+</nav>
+<div class="side-spacer"></div>
+<div class="side-bottom"><a class="nav-link" href="/accounts/profile/">{% include 'icon.html' with name='profile' %}<span>Мой профиль</span></a></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><div class="crumb"><span class="crumb-icon">{% include 'icon.html' with name='overview' %}</span><span>Кабинет</span><span class="crumb-slash">/</span><strong>{% if request.path == '/' %}Обзор{% elif request.resolver_match.namespace == 'journal' %}{% if '/gear/' in request.path %}Мой сетап{% else %}Дневник{% endif %}{% elif request.resolver_match.namespace == 'trips' %}{% if '/friends/' in request.path %}Друзья{% else %}Поездки{% endif %}{% elif request.resolver_match.namespace == 'progression' %}Мой прогресс{% else %}Профиль{% endif %}</strong></div>
+<div class="top-actions">{% if user.is_authenticated %}<a class="user-link" href="/accounts/profile/"><span class="user-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span><span>{{ user.first_name|default:user.username }}</span></a>{% else %}{% if request.path == "/" %}<span class="demo-label"><i></i>Демо-профиль</span>{% endif %}<a class="top-login" href="/accounts/login/">{% include 'icon.html' with name='login' %} Войти</a>{% endif %}</div></header>
+<main id="main" class="main">
+{% if messages %}<div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><span>BOARDLOG</span><button type="button" class="link-button" id="show-cookie">Использование cookie</button></footer>
+</div>
+<div class="cookie-notice" id="cookie-notice" hidden role="region" aria-label="Уведомление о cookie">{% include 'icon.html' with name='cookie' %}<p>Используем cookie для входа и сохранения сессии.</p><button type="button" id="accept-cookie">Понятно</button></div>
+{% block scripts %}{% endblock %}</body></html>

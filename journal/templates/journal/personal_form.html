@@ -1,0 +1,16 @@
+{% extends 'journal/base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="journal-page journal-narrow">
+  <a class="journal-back" href="{{ ride.get_absolute_url }}">← К катанию</a>
+  <div class="journal-head"><h1>{{ heading }}<span class="title-dot">.</span></h1></div>
+  <form method="post" class="journal-panel journal-form">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div class="journal-form-section">
+      <h2>{{ summary }}</h2>
+      <div class="journal-form-grid">{% for field in form %}{% include 'journal/field.html' with field=field %}{% endfor %}</div>
+    </div>
+    <div class="journal-form-actions"><button type="submit" class="btn btn-primary">{{ button }}</button><a class="btn btn-secondary" href="{{ ride.get_absolute_url }}">Отмена</a></div>
+  </form>
+</div>
+{% endblock %}

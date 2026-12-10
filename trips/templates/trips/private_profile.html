@@ -1,0 +1,13 @@
+{% extends "trips/shell.html" %}
+{% block title %}Профиль недоступен{% endblock %}
+{% block content %}
+<div class="team-page team-page--centered">
+  <section class="team-panel team-invite-landing">
+    <span class="team-tile-icon">{% include "icon.html" with name="profile" %}</span>
+    <h1>Профиль недоступен</h1>
+    <div class="team-invite-actions">
+      <a class="team-btn team-btn--dark" href="{% url 'trips:friends' %}">К друзьям</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

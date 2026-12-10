@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Вход{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">{% endblock %}
+{% block content %}
+<div class="account-auth">
+  <section class="card account-panel">
+    <h1>Вход в Boardlog</h1>
+    <form method="post" class="account-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "accounts/fields.html" %}
+      <button class="btn btn-primary" type="submit">Войти</button>
+    </form>
+    <form class="account-passkey" data-passkey="login"
+          data-options="{% url 'accounts:passkey_login_options' %}"
+          data-verify="{% url 'accounts:passkey_login_verify' %}" data-next="{{ next }}">
+      {% csrf_token %}
+      <button class="btn btn-secondary" type="button" data-passkey-button aria-describedby="passkey-login-help" hidden>Войти с ключом доступа</button>
+      <p class="account-help" id="passkey-login-help" data-passkey-help hidden>Face ID, отпечаток пальца или код устройства.</p>
+      <p class="account-help" data-passkey-status role="status" hidden></p>
+    </form>
+    <p class="account-footer">Впервые в Boardlog? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">Зарегистрироваться</a></p>
+  </section>
+  <div class="account-art" aria-hidden="true"></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'accounts/passkeys.js' %}" defer></script>{% endblock %}

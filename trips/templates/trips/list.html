@@ -1,0 +1,42 @@
+{% extends "trips/shell.html" %}
+{% block title %}Поездки{% endblock %}
+{% block content %}
+<div class="team-page">
+  <header class="team-hero team-hero--mountain">
+    <div>
+      <h1>Поездки</h1>
+      <p>Каталки, участники и общие достижения вашей компании.</p>
+    </div>
+    <a class="team-btn team-btn--lime" href="{% url 'trips:trip_create' %}">
+      {% include "icon.html" with name="plus" %} Создать поездку
+    </a>
+  </header>
+
+  {% if trips %}
+    <ul class="team-trip-grid">
+      {% for trip in trips %}
+        <li>
+          <a class="team-trip-card" href="{{ trip.get_absolute_url }}">
+            <span class="team-tile-icon">{% include "icon.html" with name="mountain" %}</span>
+            <div class="team-trip-card-title">
+              <h2>{{ trip.name }}</h2>
+              {% if trip.resort %}<p>{{ trip.resort }}</p>{% endif %}
+            </div>
+            <span class="team-trip-arrow">{% include "icon.html" with name="up-right" %}</span>
+            <div class="team-trip-meta">
+              {% include "trips/_dates.html" with trip=trip %}
+              <span>{% include "icon.html" with name="friends" %} Участники · {{ trip.member_count }}</span>
+            </div>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <section class="team-panel team-empty">
+      <span class="team-tile-icon">{% include "icon.html" with name="mountain" %}</span>
+      <h2>Пока нет поездок</h2>
+      <p>Создайте свою поездку или откройте приглашение от друга.</p>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

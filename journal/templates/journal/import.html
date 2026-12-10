@@ -1,0 +1,38 @@
+{% extends 'journal/base.html' %}
+{% block title %}Импорт заметок{% endblock %}
+{% block content %}
+<div class="journal-page journal-narrow">
+  <a class="journal-back" href="{% url 'journal:list' %}">← В дневник</a>
+  <div class="journal-head"><h1>Импорт заметок<span class="title-dot">.</span></h1></div>
+  <form method="post" class="journal-panel journal-form">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div class="journal-form-section">
+      <p>Вставьте заметки с заголовками сезонов и месяцев. Можно также указать дату, часы и место через вертикальную черту.</p>
+      <details class="journal-import-format"><summary>Примеры форматов</summary>
+        <pre>2025–2026
+Февраль
+2 Тренер
+Лесной склон 1,5 часа
+- 1:15 Дима</pre>
+        <pre># Дата | Часы | Место | Спутники | Тренер | Заметка | Сетап
+15.02.2025 | 2,5 | Северный склон | Ира
+03.2025 | 1:15 | Учебный склон | | | Первые повороты | Для трассы
+Сетап | Для трассы | Доска 150 | Крепления M | Ботинки 40</pre>
+        <p>Итоги, планы и строки, которые не удалось распознать как катания, сохранятся отдельной заметкой.</p>
+      </details>
+      {% include 'journal/field.html' with field=form.fallback_place %}
+      {% include 'journal/field.html' with field=form.text %}
+    </div>
+    {% if preview %}<div class="journal-form-section journal-divider">
+      <h2>Предпросмотр</h2>
+      {% if rides %}<ul class="journal-import-list">{% for row in rides %}<li>{% if row.precision == 'day' %}{{ row.date|date:'d.m.Y' }}{% else %}{{ row.date|date:'m.Y' }}{% endif %} · {{ row.place }} · {{ row.minutes }} мин{% if row.companions %} · {{ row.companions }}{% endif %}{% if row.coach %} · {{ row.coach }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+      {% if setups %}<ul class="journal-import-list">{% for row in setups %}<li>{{ row.name }} · {{ row.board }}</li>{% endfor %}</ul>{% endif %}
+      {% if notes %}<details class="journal-import-format"><summary>Дополнения из заметок · {{ notes|length }}</summary><ul class="journal-import-list">{% for line in notes %}<li>{{ line }}</li>{% endfor %}</ul></details>{% endif %}
+    </div>{% endif %}
+    <div class="journal-form-actions">
+      {% if preview %}<button class="btn btn-primary" name="action" value="import" type="submit">Импортировать</button>{% endif %}
+      <button class="btn {% if preview %}btn-secondary{% else %}btn-primary{% endif %}" name="action" value="preview" type="submit">Проверить строки</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

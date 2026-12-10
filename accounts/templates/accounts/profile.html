@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Мой профиль{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">{% endblock %}
+{% block content %}
+<header class="page-heading account-profile-heading">
+  <h1>Мой профиль</h1>
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button class="btn btn-secondary" type="submit">Выйти</button>
+  </form>
+</header>
+<div class="account-profile-grid">
+  <section class="card account-panel">
+    <h2>{{ user.first_name|default:user.username }}</h2>
+    <dl class="account-facts">
+      <div><dt>Логин</dt><dd>{{ user.username }}</dd></div>
+      {% if rider.onboarded %}<div><dt>Стартовый уровень</dt><dd>{{ rider.get_level_display }}</dd></div>{% endif %}
+    </dl>
+    {% if not rider.onboarded %}<p><a href="{% url 'accounts:onboarding' %}">Заполнить стартовую анкету</a></p>{% endif %}
+    <form method="post" class="account-form">
+      {% csrf_token %}
+      {% include "accounts/fields.html" %}
+      <button class="btn btn-primary" type="submit">Сохранить имя</button>
+    </form>
+    <p class="account-footer"><a href="{% url 'accounts:password' %}">Изменить пароль</a></p>
+  </section>
+  <section class="card account-panel">
+    <h2>Ключи доступа</h2>
+    <p class="account-help">Входите с помощью Face ID, отпечатка пальца или кода устройства.</p>
+    <ul class="account-keys">
+      {% for passkey in user.passkeys.all %}
+      <li>
+        <div>
+          <strong>Ключ доступа</strong>
+          <p>Добавлен {{ passkey.created_at|date:'j E Y' }}</p>
+          {% if passkey.last_used_at %}<p>Последний вход {{ passkey.last_used_at|date:'j E Y' }}</p>{% endif %}
+        </div>
+        <form method="post" action="{% url 'accounts:passkey_remove' passkey.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary">Удалить</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    <form class="account-passkey" data-passkey="register"
+          data-options="{% url 'accounts:passkey_registration_options' %}"
+          data-verify="{% url 'accounts:passkey_registration_verify' %}">
+      {% csrf_token %}
+      <button class="btn btn-primary" type="button" data-passkey-button hidden>Добавить ключ доступа</button>
+      <p class="account-help" data-passkey-status role="status" hidden></p>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'accounts/passkeys.js' %}" defer></script>{% endblock %}

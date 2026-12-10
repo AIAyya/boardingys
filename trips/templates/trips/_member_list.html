@@ -1,0 +1,23 @@
+{% load trip_display %}
+{% if members %}
+  <ul class="team-roster">
+    {% for member in members %}
+      <li>
+        <a class="team-roster-row" href="{% url 'trips:rider_profile' member.pk %}">
+          <span class="team-avatar" aria-hidden="true">{{ member.first_name|default:member.username|slice:":1"|upper }}</span>
+          <span class="team-roster-identity">
+            <strong>{{ member.first_name|default:member.username }}</strong>
+            {% if trip and member.pk == trip.owner_id %}<span>Организатор</span>{% endif %}
+          </span>
+          <span class="team-roster-stats">
+            <span>Каталки · {{ member.session_count }}</span>
+            <span>{{ member.total_minutes|ride_duration }}</span>
+          </span>
+          {% include "icon.html" with name="chevron" %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="team-muted">Здесь появятся райдеры, которые примут ваше приглашение.</p>
+{% endif %}

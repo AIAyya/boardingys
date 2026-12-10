@@ -1,0 +1,22 @@
+{% extends "trips/shell.html" %}
+{% block title %}Друзья{% endblock %}
+{% block content %}
+<div class="team-page">
+  <header class="team-hero team-hero--blue">
+    <div>
+      <h1>Друзья</h1>
+      <p>Отмечайте знакомых в каталках и подтверждайте навыки, которые видели на склоне.</p>
+    </div>
+    <span class="team-hero-icon">{% include "icon.html" with name="friends" %}</span>
+  </header>
+  <div class="team-columns">
+    <section class="team-panel" aria-labelledby="team-friends-title">
+      <h2 id="team-friends-title">Мои друзья</h2>
+      {% if members %}<p class="team-muted team-roster-scope">Каталки и время за всё время.</p>{% endif %}
+      {% include "trips/_member_list.html" %}
+    </section>
+    {% url "trips:create_friend_invite" as create_invite_url %}
+    {% include "trips/_invitation_settings.html" with invite_heading="Добавить друзей" invite_description="Отправьте ссылку знакомым. Каждый, кто примет её, появится в списке друзей." %}
+  </div>
+</div>
+{% endblock %}

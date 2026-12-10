@@ -1,0 +1,505 @@
+.team-page {
+  display: grid;
+  gap: 20px;
+}
+
+.team-page--centered {
+  justify-items: center;
+  padding-block: clamp(16px, 8vh, 80px);
+}
+
+.team-hero {
+  align-items: flex-start;
+  background-color: #1c2320;
+  border-radius: var(--radius);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  justify-content: space-between;
+  min-width: 0;
+  padding: clamp(21px, 4vw, 42px);
+}
+
+.team-hero--mountain {
+  background-image: linear-gradient(90deg, #121b18f7 0%, #14201dd9 48%, #14201d54 100%), url("../art/mountain.webp");
+  background-position: center, center 54%;
+  background-size: cover;
+}
+
+.team-hero--blue {
+  align-items: center;
+  background: #2946bf;
+  flex-direction: row;
+}
+
+.team-hero--profile {
+  justify-content: flex-start;
+}
+
+.team-hero h1 {
+  font: italic 900 clamp(36px, 6vw, 65px)/.95 Slope, "Arial Narrow", sans-serif;
+  letter-spacing: -.035em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.team-hero p {
+  font-size: 15px;
+  margin: 10px 0 0;
+  max-width: 44ch;
+}
+
+.team-hero-icon {
+  align-items: center;
+  color: #dce5ff;
+  display: grid;
+  justify-items: center;
+}
+
+.team-hero-icon .icon {
+  height: clamp(36px, 7vw, 82px);
+  width: clamp(36px, 7vw, 82px);
+}
+
+.team-hero-meta, .team-trip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 8px 18px;
+  margin-top: 12px;
+}
+
+.team-hero-meta > span, .team-trip-meta > span {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.team-hero-meta .icon, .team-trip-meta .icon {
+  height: 17px;
+  width: 17px;
+}
+
+.team-back {
+  align-items: center;
+  color: var(--muted);
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 8px;
+  justify-self: start;
+  min-height: 36px;
+}
+
+.team-back:hover {
+  color: var(--blue);
+}
+
+.team-back .icon {
+  transform: rotate(180deg);
+  width: 16px;
+}
+
+.team-btn {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 7px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  text-align: center;
+}
+
+.team-btn .icon {
+  height: 17px;
+  width: 17px;
+}
+
+.team-btn--lime {
+  background: var(--lime);
+  color: #161c13;
+}
+
+.team-btn--lime:hover {
+  background: #d4ff58;
+}
+
+.team-btn--dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+.team-btn--dark:hover {
+  background: #32403a;
+}
+
+.team-btn--outline {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.team-btn--outline:hover {
+  background: var(--paper);
+  border-color: #a4aaa2;
+}
+
+.team-trip-grid, .team-feed, .team-roster {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.team-trip-grid, .team-columns, .team-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.team-columns, .team-stack {
+  align-items: start;
+}
+
+.team-trip-card {
+  align-items: center;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 7px 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  height: 100%;
+  padding: 18px;
+}
+
+.team-trip-card:hover {
+  border-color: var(--blue);
+}
+
+.team-trip-card h2 {
+  font-size: clamp(18px, 3vw, 23px);
+  overflow-wrap: anywhere;
+}
+
+.team-trip-card h2, .team-trip-card p {
+  margin: 0;
+}
+
+.team-trip-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.team-trip-arrow {
+  color: var(--blue);
+}
+
+.team-trip-meta {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  grid-column: 1 / -1;
+  padding-top: 12px;
+}
+
+.team-panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+  padding: clamp(17px, 2.7vw, 29px);
+}
+
+.team-panel h2 {
+  font-size: clamp(20px, 2.8vw, 26px);
+  margin: 0 0 13px;
+}
+
+.team-empty {
+  align-content: center;
+  display: grid;
+  justify-items: center;
+  min-height: 230px;
+  text-align: center;
+}
+
+.team-empty .team-tile-icon {
+  margin-bottom: 12px;
+}
+
+.team-empty p, .team-panel-heading p, .team-muted {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.team-panel-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.team-panel-heading h2 {
+  margin-bottom: 5px;
+}
+
+.team-tile-icon, .team-avatar {
+  align-items: center;
+  background: #edf1ff;
+  border-radius: 8px;
+  color: #2946bf;
+  display: inline-grid;
+  flex-shrink: 0;
+  height: 40px;
+  justify-items: center;
+  width: 40px;
+}
+
+.team-avatar {
+  background: #e9f4d0;
+  border-radius: 50%;
+  color: #394b23;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.team-hero--profile .team-avatar {
+  height: clamp(48px, 8vw, 78px);
+  width: clamp(48px, 8vw, 78px);
+  font-size: clamp(20px, 4vw, 37px);
+}
+
+.team-feed > li {
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.team-feed > li:last-child {
+  padding-bottom: 0;
+}
+
+.team-feed-item {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.team-feed-text a, .team-roster-identity strong {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.team-feed-text a:hover, .team-roster-row:hover .team-roster-identity strong {
+  color: #2946bf;
+  text-decoration: underline;
+}
+
+.team-feed-text p, .team-roster-identity > span, .team-roster-stats {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 2px 0 0;
+}
+
+.team-chip {
+  background: #edf4df;
+  border-radius: 6px;
+  color: #3c4c28;
+  font-size: 12px;
+  padding: 6px 9px;
+}
+
+.team-roster-row {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 7px;
+  grid-template-columns: auto minmax(0, 1fr) auto 15px;
+  min-height: 59px;
+  padding: 9px 0;
+}
+
+.team-roster-identity, .team-roster-stats {
+  display: grid;
+}
+
+.team-roster-stats {
+  justify-items: end;
+}
+
+.team-roster-scope {
+  margin: -5px 0 11px;
+}
+
+.team-roster-row > .icon {
+  color: var(--muted);
+  width: 15px;
+}
+
+.team-stat-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.team-stat-grid > div {
+  background: var(--paper);
+  border-radius: 8px;
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+}
+
+.team-stat-grid dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.team-stat-grid dd {
+  font-size: clamp(15px, 3vw, 26px);
+  font-weight: 700;
+  margin: 0;
+}
+
+.team-form {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 700px;
+}
+
+.team-field, .team-form-actions, .team-form > .errorlist {
+  grid-column: 1 / -1;
+}
+
+.team-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.team-field--half {
+  grid-column: auto;
+}
+
+.team-field label, .team-link-label {
+  color: var(--ink);
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.team-link-label {
+  margin-bottom: 6px;
+}
+
+.team-field input, .team-copy-row input {
+  appearance: none;
+  background: #fff;
+  border: 1px solid #bcbfb7;
+  border-radius: 8px;
+  font-size: 16px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.team-field .errorlist, .team-form > .errorlist {
+  color: #a22021;
+  font-size: 13px;
+  margin: 0;
+  padding-left: 17px;
+}
+
+.team-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.team-copy-row input {
+  flex: 1 1 168px;
+  text-overflow: ellipsis;
+}
+
+.team-copy-status {
+  color: #354d22;
+  font-size: 13px;
+  margin: 0;
+}
+
+.team-copy-status:not(:empty) {
+  margin-top: 7px;
+}
+
+.team-invite-settings [data-invitation] + form {
+  margin-top: 13px;
+}
+
+.team-form-actions, .team-invite-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 5px;
+}
+
+.team-invite-landing {
+  max-width: 600px;
+  padding: clamp(20px, 5vw, 42px);
+  width: 100%;
+}
+
+.team-invite-landing h1 {
+  font-size: clamp(27px, 6vw, 43px);
+  margin: 13px 0 10px;
+}
+
+.team-invite-landing p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.team-invite-actions {
+  margin-top: 15px;
+}
+
+.team-invite-actions p {
+  width: 100%;
+}
+
+@media (min-width: 650px) {
+  .team-hero {
+    align-items: center;
+    flex-direction: row;
+    min-height: 146px;
+  }
+
+  .team-trip-grid {
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  }
+}
+
+@media (min-width: 1020px) {
+  .team-columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .team-trip-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

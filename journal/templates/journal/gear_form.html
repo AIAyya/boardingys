@@ -1,0 +1,28 @@
+{% extends 'journal/base.html' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="journal-page journal-narrow">
+  <a class="journal-back" href="{% if setup %}{{ setup.get_absolute_url }}{% else %}{% url 'journal:gear' %}{% endif %}">← К сетапам</a>
+  <div class="journal-head"><h1>{{ heading }}<span class="title-dot">.</span></h1></div>
+  <form method="post" class="journal-panel journal-form">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div class="journal-form-section">
+      <div class="journal-form-grid">
+        {% include 'journal/field.html' with field=form.name %}{% include 'journal/field.html' with field=form.board %}
+        {% include 'journal/field.html' with field=form.bindings %}{% include 'journal/field.html' with field=form.boots %}
+      </div>
+    </div>
+    <div class="journal-form-section journal-divider">
+      <h2>Стойка и крепления</h2>
+      <div class="journal-form-grid">
+        {% include 'journal/field.html' with field=form.stance_direction %}{% include 'journal/field.html' with field=form.stance_width %}
+        {% include 'journal/field.html' with field=form.front_angle %}{% include 'journal/field.html' with field=form.rear_angle %}
+        {% include 'journal/field.html' with field=form.front_highback %}{% include 'journal/field.html' with field=form.rear_highback %}
+      </div>
+      {% include 'journal/field.html' with field=form.setback %}
+      {% include 'journal/field.html' with field=form.notes %}
+    </div>
+    <div class="journal-form-actions"><button type="submit" class="btn btn-primary">Сохранить сетап</button><a class="btn btn-secondary" href="{% if setup %}{{ setup.get_absolute_url }}{% else %}{% url 'journal:gear' %}{% endif %}">Отмена</a></div>
+  </form>
+</div>
+{% endblock %}
