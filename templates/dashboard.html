@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Обзор сезона{% endblock %}
+{% block content %}
+<div class="dash-heading"><h1>Обзор сезона<span class="title-dot">.</span></h1>
+<form class="season-form" method="get">{% include 'icon.html' with name='calendar' %}<select name="season" aria-label="Выбрать сезон" id="season">{% for year,label in seasons %}<option value="{{ year|stringformat:'d' }}"{% if year == selected %} selected{% endif %}>Сезон {{ label }}</option>{% endfor %}</select>{% include 'icon.html' with name='down' %}<noscript><button>Применить</button></noscript></form></div>
+<section class="hero" aria-label="Дневник райдера">
+<div class="hero-content"><div class="hero-tag"><span class="slashmark" aria-hidden="true">///</span> СНОУБОРД</div>
+<h2>ДНЕВНИК<br><em>РАЙДЕРА</em></h2>
+<a class="hero-cta" href="/journal/new/">{% include 'icon.html' with name='plus' %} Записать каталку</a></div>
+<div class="hero-stamp" aria-hidden="true"><span></span><i></i><b></b></div>
+</section>
+<div class="kpi-grid">
+<a class="kpi" href="/journal/?season={{ journal_season }}"><div class="kpi-icon k-lime">{% include 'icon.html' with name='clock' %}</div><div class="kpi-details"><span>Время на склоне</span><strong>{{ hours }}<small>ч</small></strong></div><i class="kpi-corner"></i></a>
+<a class="kpi" href="/journal/?season={{ journal_season }}"><div class="kpi-icon k-blue">{% include 'icon.html' with name='mountain' %}</div><div class="kpi-details"><span>Каталок за сезон</span><strong>{{ ride_count }}</strong></div><i class="kpi-corner"></i></a>
+<a class="kpi" href="/progress/#roadmap"><div class="kpi-icon k-violet">{% include 'icon.html' with name='bolt' %}</div><div class="kpi-details"><span>Освоено навыков</span><strong>{{ progress.mastered_count }}</strong></div><i class="kpi-corner"></i></a>
+</div>
+<div class="overview-grid">
+<section class="activity panel"><div class="panel-head"><div class="overline"><span class="square blue"></span> СТАТИСТИКА</div><div class="switch" aria-label="Показатель графика"><button type="button" class="active" data-metric="hours" aria-pressed="true">Часы</button><button type="button" data-metric="count" aria-pressed="false">Каталки</button></div></div>
+<h2>Активность</h2>
+<div class="chart" role="group" aria-label="Активность по месяцам"><div class="ticks" aria-hidden="true">{% for h,c in ticks %}<span data-hours="{{ h }}" data-count="{{ c }}">{{ h }}</span>{% endfor %}</div><div class="plot">
+<div class="gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="cols">{% for b in bars %}<div class="col" tabindex="0" aria-label="{{ b.label }}: {{ b.hours }} ч, каталок: {{ b.count }}" data-tooltip="{{ b.label }} · {{ b.hours }} ч"><div class="bar" data-hours="{{ b.hour_height }}" data-count="{{ b.count_height }}" data-hlabel="{{ b.label }} · {{ b.hours }} ч" data-clabel="{{ b.label }} · {{ b.count }}" style="--height:{{ b.hour_height }}%"></div><span class="month">{{ b.label }}</span></div>{% endfor %}</div></div></div>
+</section>
+<section class="level-panel"><div class="level-overline"><span class="square lime"></span> ПРОГРЕСС РАЙДЕРА</div><div class="level-content"><div class="level-num">{{ progress.level|stringformat:"02d" }}</div><div><span class="level-small">УРОВЕНЬ</span><h2>{{ progress.level_name }}</h2></div></div>
+<div class="progress-label"><span>Прогресс уровня</span><strong>{{ progress.percent }}%</strong></div><div class="progress-track"><div style="width:{{ progress.percent }}%"></div></div>
+<a class="level-link" href="/progress/">Мой roadmap {% include 'icon.html' with name='arrow' %}</a></section>
+</div>
+<section class="recent panel"><div class="recent-head"><h2>Последние каталки</h2><a href="/journal/">Весь дневник {% include 'icon.html' with name='arrow' %}</a></div>
+{% for ride in latest %}<div class="ride-row"><div class="ride-tile">{% include 'icon.html' with name='mountain' %}</div><div class="ride-info">{% if ride.url %}<a href="{{ ride.url }}">{{ ride.place }}</a>{% else %}<strong>{{ ride.place }}</strong>{% endif %}<span>{{ ride.label }}</span></div><strong>{{ ride.hours }} ч</strong></div>{% empty %}<p class="empty-note">Здесь появится твоя первая каталка. Запиши место и время на склоне.</p>{% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'dashboard.js' %}" defer></script>{% endblock %}

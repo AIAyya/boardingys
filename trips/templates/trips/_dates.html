@@ -1,0 +1,12 @@
+{% if trip.start_date or trip.end_date %}
+<span>
+  {% include "icon.html" with name="calendar" %}
+  {% if trip.start_date and trip.end_date %}
+    {% if trip.start_date == trip.end_date %}{{ trip.start_date|date:"j E Y" }}{% else %}{{ trip.start_date|date:"d.m.Y" }} — {{ trip.end_date|date:"d.m.Y" }}{% endif %}
+  {% elif trip.start_date %}
+    С {{ trip.start_date|date:"j E Y" }}
+  {% else %}
+    До {{ trip.end_date|date:"j E Y" }}
+  {% endif %}
+</span>
+{% endif %}

@@ -1,0 +1,5 @@
+{% load trip_display %}
+<dl class="team-stat-grid">
+  <div><dt>Каталки</dt><dd>{{ stats.session_count }}</dd></div>
+  <div><dt>Время на склоне</dt><dd>{{ stats.total_minutes|ride_duration }}</dd></div>
+</dl>

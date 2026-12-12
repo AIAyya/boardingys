@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Мой прогресс{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'progression/progression.css' %}">{% endblock %}
+{% block content %}
+<div class="progression">
+  <header class="progression-heading">
+    <h1>Мой прогресс</h1>
+    <p>Осваивай навыки и отмечай, что получилось на склоне.</p>
+  </header>
+  <section class="progression-hero" aria-labelledby="current-level">
+    <div class="progression-hero-copy">
+      <p class="progression-kicker">Текущий уровень · {{ progress.level }} из 5</p>
+      <h2 id="current-level">{{ progress.level_name }}</h2>
+      <p class="progression-next">{% if progress.next_level_name %}Далее — {{ progress.next_level_name|lower }}{% else %}Высший уровень{% endif %}</p>
+      <div class="progression-meter-copy">
+        <label for="level-progress">Прогресс уровня</label>
+        <span>{{ progress.percent }}%</span>
+      </div>
+      <progress class="progression-meter" id="level-progress" value="{{ progress.percent }}" max="100"></progress>
+      <p class="progression-hero-caption">{{ progress.technical_count }} из {{ progress.technical_goal }} навыков уровня · Бонус за часы +{{ progress.hours_bonus }} п. п.</p>
+    </div>
+    <img class="progression-hero-art" src="{% static 'art/mountain.webp' %}" alt="">
+  </section>
+  <nav class="progression-jump" aria-label="Разделы прогресса">
+    <a href="#roadmap">Дорожная карта</a>
+    <a href="#rewards">Достижения</a>
+    <a href="#challenges">Челленджи</a>
+    <a href="#witnesses">Подтверждения</a>
+  </nav>
+
+  <section class="progression-section" id="roadmap" aria-labelledby="roadmap-title">
+    <div class="progression-section-heading">
+      <h2 id="roadmap-title">Дорожная карта</h2>
+      <span class="progression-tally">Освоено {{ progress.mastered_count }}</span>
+    </div>
+    <div class="progression-roadmap">
+      {% for track in tracks %}
+        <article class="progression-card progression-track">
+          <h3><span class="progression-track-icon {{ track.slug }}" aria-hidden="true">{% if track.slug == 'fundamentals' %}{% include 'icon.html' with name='board' %}{% elif track.slug == 'carving' %}{% include 'icon.html' with name='trend' %}{% elif track.slug == 'freeride' %}{% include 'icon.html' with name='mountain' %}{% else %}{% include 'icon.html' with name='bolt' %}{% endif %}</span>{{ track.title }}</h3>
+          <ul class="progression-track-list">
+            {% for item in track.skills %}
+            <li>
+              <a class="progression-skill-row{% if item.is_next %} suggested{% endif %}" href="{% url 'progression:skill' item.definition.slug %}{% if request.GET.ride %}?ride={{ request.GET.ride|urlencode:'' }}{% endif %}">
+                <span class="progression-skill-copy">
+                  <strong>{{ item.definition.title }}</strong>
+                  <span>{% if item.confirmed_count %}Подтверждения · {{ item.confirmed_count }}{% elif item.is_next %}Следующий навык{% else %}Уровень {{ item.definition.level }}{% endif %}</span>
+                </span>
+                <span class="progression-state {{ item.status }}">{{ item.status_label }}</span>
+                {% include 'icon.html' with name='chevron' %}
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="progression-rewards">
+    <section class="progression-section" id="rewards" aria-labelledby="rewards-title">
+      <div class="progression-section-heading"><h2 id="rewards-title">Достижения</h2></div>
+      <ul class="progression-card progression-awards">
+        {% for reward in rewards %}
+        <li>
+          <span class="progression-award-icon{% if reward.earned %} earned{% endif %}" aria-hidden="true">
+            {% if reward.icon == 'track' %}{% include 'icon.html' with name='flag' %}{% elif reward.icon == 'rhythm' %}{% include 'icon.html' with name='activity' %}{% else %}{% include 'icon.html' with name='award' %}{% endif %}
+          </span>
+          <span><strong>{{ reward.title }}</strong><small>{{ reward.description }}</small></span>
+          <span class="progression-state {% if reward.earned %}mastered{% else %}future{% endif %}">{% if reward.earned %}Получено{% else %}Впереди{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="progression-section" id="challenges" aria-labelledby="challenges-title">
+      <div class="progression-section-heading"><h2 id="challenges-title">Челленджи</h2></div>
+      <div class="progression-challenges">
+        {% for challenge in challenges %}
+        <article class="progression-card progression-challenge">
+          <div>
+            <h3><label for="challenge-{{ forloop.counter }}">{{ challenge.title }}</label></h3>
+            <strong>{{ challenge.current }} / {{ challenge.goal }}</strong>
+          </div>
+          <p>{{ challenge.description }}</p>
+          <progress class="progression-meter" id="challenge-{{ forloop.counter }}" value="{{ challenge.current }}" max="{{ challenge.goal }}"></progress>
+          {% if challenge.completed %}<span class="progression-state mastered">Выполнено</span>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="progression-section" id="witnesses" aria-labelledby="witnesses-title">
+    <div class="progression-section-heading"><h2 id="witnesses-title">Подтверждения</h2></div>
+    <div class="progression-card progression-witnesses">
+      {% for item in witnesses %}
+      <article class="progression-witness">
+        <div><h3>{{ item.title }}</h3><p>{{ item.rider_name }} · {{ item.date|date:'d.m.Y' }}</p></div>
+        {% if item.confirmed %}<span class="progression-state mastered">Подтверждено</span>
+        {% else %}
+          <form action="{{ item.confirmation_url }}" method="post">{% csrf_token %}<button class="progression-button" type="submit">Видел, подтверждаю</button></form>
+        {% endif %}
+      </article>
+      {% empty %}
+      <p>Здесь появятся навыки, которые друзья попросят подтвердить.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

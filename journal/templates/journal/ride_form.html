@@ -1,0 +1,37 @@
+{% extends 'journal/base.html' %}{% load static %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="journal-page journal-narrow">
+  <a class="journal-back" href="{% if ride %}{{ ride.get_absolute_url }}{% else %}{% url 'journal:list' %}{% endif %}">← {% if ride %}К катанию{% else %}В дневник{% endif %}</a>
+  <div class="journal-head"><h1>{{ heading }}<span class="title-dot">.</span></h1></div>
+  <form method="post" class="journal-panel journal-form" data-ride-form data-fixed-trip="{{ form.fixed_trip_id|default_if_none:'' }}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}{{ personal.non_field_errors }}
+    <div class="journal-form-section">
+      {% include 'journal/field.html' with field=form.place %}
+      <div class="journal-form-grid">{% include 'journal/field.html' with field=form.ride_date %}{% include 'journal/field.html' with field=personal.hours %}</div>
+      <div class="journal-form-grid">{% include 'journal/field.html' with field=personal.gear_setup %}{% if form.trip %}{% include 'journal/field.html' with field=form.trip %}{% endif %}</div>
+      {% if ride %}<small class="journal-muted">Поездка закрепляется при создании катания.</small>{% endif %}
+    </div>
+    <div class="journal-form-section journal-divider">
+      <h2>Компания</h2>
+      {% if form.mentioned_friends %}<fieldset class="journal-field journal-people">
+        <legend>{{ form.mentioned_friends.label }}</legend>
+        <small>Отмеченные райдеры смогут добавить катание к себе и указать своё время.</small>
+        {{ form.mentioned_friends.errors }}
+        <div class="journal-people-list">
+          {% for option in form.mentioned_friends %}
+          <label class="journal-person-option">{{ option.tag }} <span>{{ option.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+        <p class="journal-muted" data-no-companions {% if form.mentioned_friends.field.queryset %}hidden{% endif %}>Некого отметить. <a href="{% url 'trips:friends' %}">Пригласить друзей</a></p>
+      </fieldset>{% endif %}
+      <div class="journal-form-grid">{% include 'journal/field.html' with field=form.companions %}{% include 'journal/field.html' with field=form.coach %}</div>
+      {% include 'journal/field.html' with field=form.notes %}
+      <small class="journal-muted">Заметку увидят отмеченные райдеры или участники выбранной поездки.</small>
+    </div>
+    <div class="journal-form-actions"><button class="btn btn-primary" type="submit">Сохранить катание</button><a class="btn btn-secondary" href="{% if ride %}{{ ride.get_absolute_url }}{% else %}{% url 'journal:list' %}{% endif %}">Отмена</a></div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'journal/companions.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Стартовый уровень{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">{% endblock %}
+{% block content %}
+<div class="account-narrow">
+  <header class="page-heading">
+    <h1>Ваш стартовый уровень</h1>
+    <p>Расскажите о своём катании, чтобы начать с подходящего уровня и увидеть следующие шаги.</p>
+  </header>
+  <section class="card account-panel">
+    <form method="post" class="account-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {{ form.non_field_errors }}
+      {% include "accounts/field.html" with field=form.experience %}
+      {% include "accounts/field.html" with field=form.technique %}
+      {% include "accounts/field.html" with field=form.terrain %}
+      <details class="account-skills"{% if form.skills.errors or form.skills.value %} open{% endif %}>
+        <summary>Отметить уже освоенные навыки</summary>
+        <fieldset>
+          <legend class="account-sr-only">{{ form.skills.label }}</legend>
+          {{ form.skills.errors }}
+          {{ form.skills }}
+        </fieldset>
+      </details>
+      <button class="btn btn-primary" type="submit">Продолжить</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

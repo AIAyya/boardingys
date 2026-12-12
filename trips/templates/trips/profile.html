@@ -1,0 +1,37 @@
+{% extends "trips/shell.html" %}
+{% block title %}{{ member.first_name|default:member.username }}{% endblock %}
+{% block content %}
+<div class="team-page">
+  <header class="team-hero team-hero--blue team-hero--profile">
+    <span class="team-avatar" aria-hidden="true">{{ member.first_name|default:member.username|slice:":1"|upper }}</span>
+    <div>
+      <h1>{{ member.first_name|default:member.username }}</h1>
+      <p>Уровень {{ progress.level }} · {{ progress.level_name }}</p>
+    </div>
+  </header>
+  <div class="team-columns">
+    <section class="team-panel" aria-labelledby="team-rider-stats">
+      <h2 id="team-rider-stats">Катание за всё время</h2>
+      {% include "trips/_riding_stats.html" with stats=member %}
+    </section>
+    {% if trips %}
+      <section class="team-panel" aria-labelledby="team-rider-trips">
+        <h2 id="team-rider-trips">Общие поездки</h2>
+        <ul class="team-feed">
+          {% for trip in trips %}
+            <li>
+              <div class="team-feed-item">
+                <span class="team-tile-icon">{% include "icon.html" with name="mountain" %}</span>
+                <div class="team-feed-text">
+                  <a href="{{ trip.get_absolute_url }}">{{ trip.name }}</a>
+                  {% if trip.resort %}<p>{{ trip.resort }}</p>{% endif %}
+                </div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

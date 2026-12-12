@@ -1,0 +1,213 @@
+.account-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  max-width: 56rem;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.account-narrow {
+  max-width: 43rem;
+}
+
+.account-art {
+  min-height: 23rem;
+  border-radius: 1rem;
+  background: #d3deef url('../art/mountain.webp') center / cover no-repeat;
+}
+
+.account-panel {
+  min-width: 0;
+  padding: clamp(1.15rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.account-auth .account-panel {
+  margin-bottom: 0;
+}
+
+.account-panel h1 {
+  font-size: clamp(1.75rem, 4vw, 2.65rem);
+  margin: 0 0 1.25rem;
+}
+
+.account-panel h2 {
+  margin: 0 0 .75rem;
+}
+
+.account-form, .account-field, .account-passkey {
+  display: grid;
+  gap: .55rem;
+}
+
+.account-form {
+  gap: 1.15rem;
+}
+
+.account-field label {
+  font-weight: 650;
+}
+
+.account-field input:not([type='checkbox']), .account-field select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+.account-form > button, .account-passkey > button {
+  justify-self: start;
+  min-height: 2.75rem;
+}
+
+.account-auth button {
+  justify-self: stretch;
+}
+
+.account-passkey {
+  margin-top: .75rem;
+}
+
+.account-passkey [hidden] {
+  display: none;
+}
+
+.account-help, .account-footer, .account-keys p, .account-facts dt {
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+.account-help, .account-keys p {
+  margin: 0;
+}
+
+.account-help ul {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+
+.account-footer {
+  margin: 1rem 0 0;
+}
+
+.account-footer a, .account-panel p a {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.account-profile-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+}
+
+.account-profile-heading h1 {
+  margin: 0;
+}
+
+.account-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  max-width: 58rem;
+  align-items: start;
+}
+
+.account-facts {
+  display: grid;
+  gap: .65rem;
+  margin: .75rem 0 1.25rem;
+}
+
+.account-facts dd {
+  font-weight: 650;
+  margin: 0;
+}
+
+.account-keys {
+  display: grid;
+  gap: .5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.account-keys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding-block: .65rem;
+  border-top: 1px solid #e1e3dc;
+}
+
+.account-skills {
+  border: 1px solid #dfe0da;
+  border-radius: .75rem;
+  padding-inline: .85rem;
+}
+
+.account-skills summary {
+  min-height: 2.75rem;
+  padding-block: .7rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.account-skills fieldset {
+  margin: 0;
+  padding: 0 0 .7rem;
+  border: 0;
+  min-width: 0;
+}
+
+.account-skills label {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .6rem;
+  font-size: .9rem;
+  font-weight: 400;
+}
+
+.account-skills input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: #2049d9;
+}
+
+.account-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.account-panel .errorlist {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  color: #962533;
+  font-size: .9rem;
+}
+
+@media (max-width: 780px) {
+  .account-auth, .account-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .account-auth {
+    gap: .75rem;
+  }
+
+  .account-art {
+    order: -1;
+    min-height: 0;
+    height: clamp(5rem, 23vw, 7.5rem);
+    background-image: url('../art/hero-mobile.webp');
+    background-position: center 45%;
+  }
+}

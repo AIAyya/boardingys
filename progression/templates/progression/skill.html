@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ definition.title }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'progression/progression.css' %}">{% endblock %}
+{% block content %}
+<div class="progression progression-detail">
+  <a class="progression-back" href="{% url 'progression:index' %}#roadmap">← Дорожная карта</a>
+  <header class="progression-heading">
+    <p class="progression-skill-meta">{{ track }} · Уровень {{ definition.level }}</p>
+    <h1>{{ definition.title }}</h1>
+    <p>{{ definition.description }}</p>
+  </header>
+  <section class="progression-card progression-detail-card" aria-labelledby="skill-status">
+    <div class="progression-section-heading">
+      <h2 id="skill-status">Моя отметка</h2>
+      {% if record %}<span class="progression-state {{ record.status }}">{{ record.get_status_display }}</span>{% else %}<span class="progression-state future">Впереди</span>{% endif %}
+    </div>
+    {% if mastered %}
+      {% if record.mastered_at %}<p>Отмечено {{ record.mastered_at|date:'d.m.Y' }}.</p>{% else %}<p>Навык был отмечен в начальной анкете.</p>{% endif %}
+      {% if record.ride %}<a class="progression-text-link" href="{{ record.ride.get_absolute_url }}">{% include 'icon.html' with name='book' %}{{ record.ride }}</a>{% endif %}
+    {% else %}
+      <form class="progression-form" method="post">
+        {% csrf_token %}
+        {{ master_form.non_field_errors }}
+        <div class="progression-field">
+          <label for="{{ master_form.ride.id_for_label }}">{{ master_form.ride.label }} <small>необязательно</small></label>
+          {{ master_form.ride }}{{ master_form.ride.errors }}
+        </div>
+        <div class="progression-field">
+          <label class="progression-checkbox">{{ master_form.shared_with_trip }} {{ master_form.shared_with_trip.label }}</label>
+          {{ master_form.shared_with_trip.errors }}
+        </div>
+        <div class="progression-actions">
+          <button class="progression-button" name="action" value="master" type="submit">Отметить освоенным</button>
+          {% if not record %}<button class="progression-button secondary" name="action" value="start" type="submit">Взять в работу</button>{% endif %}
+        </div>
+      </form>
+    {% endif %}
+  </section>
+
+  {% if witness_form %}
+  <section class="progression-card progression-detail-card" aria-labelledby="friend-heading">
+    <div class="progression-section-heading"><h2 id="friend-heading">Подтверждения</h2></div>
+    {% if witnesses %}
+      <ul class="progression-confirmations">
+        {% for item in witnesses %}
+          <li><span>{{ item.witness.get_short_name|default:item.witness.username }}</span><span class="progression-state {% if item.confirmed_at %}mastered{% else %}working{% endif %}">{% if item.confirmed_at %}Подтверждено{% else %}Запрошено{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if has_available_friends or witness_form.is_bound %}
+      <form class="progression-form" method="post">
+        {% csrf_token %}
+        <div class="progression-field"><label for="{{ witness_form.friend.id_for_label }}">{{ witness_form.friend.label }}</label>{{ witness_form.friend }}{{ witness_form.friend.errors }}</div>
+        <button class="progression-button secondary" name="action" value="witness" type="submit">Попросить подтвердить</button>
+      </form>
+    {% elif not witnesses %}
+      <p><a class="progression-text-link" href="{% url 'trips:friends' %}">Добавь друга</a>, чтобы он мог подтвердить навык.</p>
+    {% endif %}
+    {% if trip_visible %}
+      <form method="post" class="progression-trip-sharing">
+        {% csrf_token %}
+        <label class="progression-checkbox"><input type="checkbox" name="share"{% if record.shared_with_trip %} checked{% endif %}> Поделиться навыком с участниками поездки</label>
+        <button class="progression-button secondary" name="action" value="trip-sharing" type="submit">Сохранить</button>
+      </form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+<dl class="journal-facts journal-gear-values">
+  <div><dt>Доска</dt><dd>{{ snapshot.board }}</dd></div>
+  {% if snapshot.bindings %}<div><dt>Крепления</dt><dd>{{ snapshot.bindings }}</dd></div>{% endif %}
+  {% if snapshot.boots %}<div><dt>Ботинки</dt><dd>{{ snapshot.boots }}</dd></div>{% endif %}
+  {% if snapshot.stance_direction_label %}<div><dt>Направление стойки</dt><dd>{{ snapshot.stance_direction_label }}</dd></div>{% endif %}
+  {% if snapshot.stance_width != None %}<div><dt>Ширина стойки</dt><dd>{{ snapshot.stance_width }} см</dd></div>{% endif %}
+  {% if snapshot.front_angle != None %}<div><dt>Передний угол</dt><dd>{{ snapshot.front_angle }}°</dd></div>{% endif %}
+  {% if snapshot.rear_angle != None %}<div><dt>Задний угол</dt><dd>{{ snapshot.rear_angle }}°</dd></div>{% endif %}
+  {% if snapshot.front_highback %}<div><dt>Передний хайбэк</dt><dd>{{ snapshot.front_highback }}</dd></div>{% endif %}
+  {% if snapshot.rear_highback %}<div><dt>Задний хайбэк</dt><dd>{{ snapshot.rear_highback }}</dd></div>{% endif %}
+  {% if snapshot.setback %}<div><dt>Смещение стойки</dt><dd>{{ snapshot.setback }}</dd></div>{% endif %}
+</dl>
+{% if snapshot.notes %}<div class="journal-note">{{ snapshot.notes|linebreaksbr }}</div>{% endif %}

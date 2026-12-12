@@ -1,0 +1,32 @@
+{% extends 'journal/base.html' %}
+{% block title %}Мой сетап{% endblock %}
+{% block content %}
+<div class="journal-page">
+  <div class="journal-head"><h1>Мой сетап<span class="title-dot">.</span></h1><a class="btn btn-primary" href="{% url 'journal:gear_new' %}">{% include 'icon.html' with name='plus' %} Новый сетап</a></div>
+  {% if active %}
+  <section class="journal-gear-grid" aria-label="Сетапы">
+    {% for setup in active %}
+      <a class="journal-panel journal-gear-card" href="{{ setup.get_absolute_url }}">
+        <span class="journal-row-icon journal-gear-icon">{% include 'icon.html' with name='board' %}</span>
+        <h2>{{ setup.name }}</h2>
+        <p>{{ setup.board }}{% if setup.bindings %} · {{ setup.bindings }}{% endif %}</p>
+        <div class="journal-gear-card-foot"><span>Катаний: {{ setup.ride_count }}</span>{% include 'icon.html' with name='arrow' %}</div>
+      </a>
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="journal-panel journal-empty">
+    <span class="journal-row-icon journal-gear-icon">{% include 'icon.html' with name='board' %}</span>
+    <h2>Добавьте первый сетап</h2>
+    <p>Сохраните свою доску, крепления и настройки стойки, чтобы выбирать их для катаний.</p>
+    <a class="btn btn-primary" href="{% url 'journal:gear_new' %}">Новый сетап</a>
+  </section>
+  {% endif %}
+  {% if archived %}<section class="journal-panel"><h2>В архиве</h2>
+    {% for setup in archived %}<a class="journal-row journal-row-link" href="{{ setup.get_absolute_url }}">
+      <span class="journal-row-icon">{% include 'icon.html' with name='board' %}</span>
+      <span class="journal-row-copy"><strong>{{ setup.name }}</strong><span>{{ setup.board }}</span></span>{% include 'icon.html' with name='chevron' %}
+    </a>{% endfor %}
+  </section>{% endif %}
+</div>
+{% endblock %}

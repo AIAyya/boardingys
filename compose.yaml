@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    environment:
+      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:3000}"
+      APP_ALLOWED_HOSTS: "${APP_ALLOWED_HOSTS:-}"
+      DB_PATH: "${DB_PATH:-/data/boardingys.sqlite3}"
+      SECRET_KEY: "${SECRET_KEY:-}"
+      TIME_ZONE: "${TIME_ZONE:-UTC}"
+      TRUST_X_FORWARDED_PROTO: "${TRUST_X_FORWARDED_PROTO:-0}"
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3000}:3000"
+    volumes:
+      - boardlog-data:/data
+
+volumes:
+  boardlog-data:

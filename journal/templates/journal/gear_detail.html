@@ -1,0 +1,31 @@
+{% extends 'journal/base.html' %}
+{% block title %}{{ setup.name }} · Мой сетап{% endblock %}
+{% block content %}
+<div class="journal-page journal-narrow">
+  <a class="journal-back" href="{% url 'journal:gear' %}">← К сетапам</a>
+  <div class="journal-head"><h1>{{ setup.name }}<span class="title-dot">.</span></h1><a class="btn btn-secondary" href="{% url 'journal:gear_edit' setup.pk %}">Настроить</a></div>
+  <section class="journal-panel journal-detail-panel">
+    <div class="journal-panel-head"><h2>Настройки</h2>{% if setup.archived %}<span class="journal-pill">В архиве</span>{% endif %}</div>
+    {% include 'journal/gear_values.html' %}
+    <form method="post" action="{% url 'journal:gear_archive' setup.pk %}" class="journal-archive">
+      {% csrf_token %}<input type="hidden" name="archived" value="{% if setup.archived %}0{% else %}1{% endif %}">
+      <button class="btn btn-secondary" type="submit">{% if setup.archived %}Вернуть из архива{% else %}Перенести в архив{% endif %}</button>
+    </form>
+  </section>
+  {% if usages %}<section class="journal-panel"><h2>Последние катания в этом сетапе</h2>
+    {% for item in usages %}<a class="journal-row journal-row-link" href="{{ item.ride.get_absolute_url }}">
+      <span class="journal-row-icon">{% include 'icon.html' with name='mountain' %}</span>
+      <span class="journal-row-copy"><strong>{{ item.ride.place }}</strong><span>{{ item.ride.date_label }}</span></span>
+      <strong class="journal-row-time">{{ item.duration_label }}</strong>{% include 'icon.html' with name='chevron' %}
+    </a>{% endfor %}
+  </section>{% endif %}
+  {% if revisions %}<section class="journal-panel"><h2>История настроек</h2>
+    {% for revision in revisions %}
+      <details class="journal-revision">
+        <summary>{{ revision.recorded_at|date:'d.m.Y · H:i' }}{% if forloop.first %} <span class="journal-pill">Текущая версия</span>{% endif %}</summary>
+        {% include 'journal/gear_values.html' with snapshot=revision.snapshot %}
+      </details>
+    {% endfor %}
+  </section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "trips/shell.html" %}
+{% block title %}Приглашение{% endblock %}
+{% block content %}
+<div class="team-page team-page--centered">
+  <section class="team-panel team-invite-landing">
+    <span class="team-tile-icon">
+      {% if invitation.trip_id %}{% include "icon.html" with name="mountain" %}{% else %}{% include "icon.html" with name="friends" %}{% endif %}
+    </span>
+    {% if not invitation %}
+      <h1>Приглашение недоступно</h1>
+      <p>Попросите отправителя поделиться действующей ссылкой.</p>
+      <div class="team-invite-actions"><a class="team-btn team-btn--dark" href="{% url 'dashboard' %}">На главную</a></div>
+    {% else %}
+      {% if invitation.trip_id %}
+        <h1>Приглашение в поездку</h1>
+      {% else %}
+        <h1>Приглашение в друзья</h1>
+      {% endif %}
+      {% if is_creator %}
+        <p>Вы создали это приглашение. Отправьте ссылку тем, кого хотите пригласить.</p>
+        <div class="team-invite-actions">
+          {% if invitation.trip_id %}
+            <a class="team-btn team-btn--dark" href="{{ invitation.trip.get_absolute_url }}">К поездке</a>
+          {% else %}
+            <a class="team-btn team-btn--dark" href="{% url 'trips:friends' %}">К друзьям</a>
+          {% endif %}
+        </div>
+      {% elif already_accepted %}
+        <div class="team-invite-actions">
+          {% if invitation.trip_id %}
+            <p>Вы уже участвуете в этой поездке.</p>
+            <a class="team-btn team-btn--dark" href="{{ invitation.trip.get_absolute_url }}">Открыть поездку</a>
+          {% else %}
+            <p>Этот райдер уже в списке ваших друзей.</p>
+            <a class="team-btn team-btn--dark" href="{% url 'trips:friends' %}">Открыть друзей</a>
+          {% endif %}
+        </div>
+      {% else %}
+        <p>Вас приглашает <strong>{{ invitation.creator.first_name|default:invitation.creator.username }}</strong>.</p>
+        {% if user.is_authenticated %}
+          <form method="post" class="team-invite-actions">
+            {% csrf_token %}
+            <button type="submit" class="team-btn team-btn--dark">Принять приглашение</button>
+          </form>
+        {% else %}
+          <div class="team-invite-actions">
+            <a class="team-btn team-btn--dark" href="{{ register_url }}">Создать аккаунт</a>
+            <a class="team-btn team-btn--outline" href="{{ login_url }}">Войти</a>
+          </div>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

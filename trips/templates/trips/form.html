@@ -1,0 +1,28 @@
+{% extends "trips/shell.html" %}
+{% block title %}Новая поездка{% endblock %}
+{% block content %}
+<div class="team-page">
+  <a class="team-back" href="{% url 'trips:trip_list' %}">{% include "icon.html" with name="arrow" %} Поездки</a>
+  <header class="team-hero team-hero--mountain">
+    <div>
+      <h1>Новая поездка</h1>
+      <p>Дайте поездке название. Курорт и даты можно указать, если они уже известны.</p>
+    </div>
+  </header>
+  <form method="post" class="team-panel team-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="team-field{% if field.name == 'start_date' or field.name == 'end_date' %} team-field--half{% endif %}">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="team-form-actions">
+      <button type="submit" class="team-btn team-btn--dark">Создать поездку</button>
+      <a class="team-btn team-btn--outline" href="{% url 'trips:trip_list' %}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

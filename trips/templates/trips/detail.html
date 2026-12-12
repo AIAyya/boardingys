@@ -1,0 +1,98 @@
+{% extends "trips/shell.html" %}
+{% load trip_display %}
+{% block title %}{{ trip.name }}{% endblock %}
+{% block content %}
+<div class="team-page">
+  <a class="team-back" href="{% url 'trips:trip_list' %}">{% include "icon.html" with name="arrow" %} Поездки</a>
+  <header class="team-hero team-hero--mountain">
+    <div>
+      <h1>{{ trip.name }}</h1>
+      {% if trip.resort or trip.start_date or trip.end_date %}
+        <div class="team-hero-meta">
+          {% if trip.resort %}<span>{% include "icon.html" with name="pin" %} {{ trip.resort }}</span>{% endif %}
+          {% include "trips/_dates.html" with trip=trip %}
+        </div>
+      {% endif %}
+    </div>
+    <a class="team-btn team-btn--lime" href="{% url 'journal:new' %}?trip={{ trip.pk }}">
+      {% include "icon.html" with name="plus" %} Добавить каталку
+    </a>
+  </header>
+
+  <div class="team-columns">
+    <div class="team-stack">
+      {% if own_stats %}
+        <section class="team-panel" aria-labelledby="team-trip-stats">
+          <h2 id="team-trip-stats">Мои итоги поездки</h2>
+          {% include "trips/_riding_stats.html" with stats=own_stats %}
+        </section>
+      {% endif %}
+      <section class="team-panel" aria-labelledby="team-rides-title">
+        <h2 id="team-rides-title">Каталки в поездке</h2>
+        {% if rides %}
+          <ul class="team-feed">
+            {% for ride in rides %}
+              <li>
+                <div class="team-feed-item">
+                  <span class="team-tile-icon">{% include "icon.html" with name="board" %}</span>
+                  <div class="team-feed-text">
+                    <a href="{{ ride.get_absolute_url }}">{{ ride.place }}</a>
+                    <p>{{ ride.date_label }} · {{ ride.owner.first_name|default:ride.owner.username }}</p>
+                  </div>
+                </div>
+                {% if ride.can_join %}
+                  <a class="team-btn team-btn--outline" href="{% url 'journal:join' ride.pk %}">Я тоже катался</a>
+                {% elif ride.personal_minutes is not None %}
+                  <span class="team-chip">Моё время · {{ ride.personal_minutes|ride_duration }}</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="team-muted">Здесь будут каталки, добавленные участниками этой поездки.</p>
+        {% endif %}
+      </section>
+
+      {% if milestones %}
+        <section class="team-panel" aria-labelledby="team-milestones-title">
+          <h2 id="team-milestones-title">Навыки в поездке</h2>
+          <ul class="team-feed">
+            {% for milestone in milestones %}
+              <li>
+                <div class="team-feed-item">
+                  <span class="team-tile-icon">{% include "icon.html" with name="award" %}</span>
+                  <div class="team-feed-text">
+                    <a href="{{ milestone.ride_url }}">{{ milestone.title }}</a>
+                    <p>{{ milestone.rider_name }} · {{ milestone.date|date:"j E Y" }}</p>
+                  </div>
+                </div>
+                {% if milestone.confirmed %}
+                  <span class="team-chip">Подтверждено вами</span>
+                {% elif milestone.confirmation_url %}
+                  <form method="post" action="{{ milestone.confirmation_url }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="return_to" value="trip">
+                    <button class="team-btn team-btn--outline" type="submit">Видел, подтверждаю</button>
+                  </form>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    </div>
+
+    <div class="team-stack">
+      <section class="team-panel" aria-labelledby="team-members-title">
+        <h2 id="team-members-title">Участники</h2>
+        <p class="team-muted team-roster-scope">Каталки и время в этой поездке.</p>
+        {% include "trips/_member_list.html" %}
+      </section>
+      {% if is_owner %}
+        {% url "trips:create_trip_invite" trip.pk as create_invite_url %}
+        {% include "trips/_invitation_settings.html" with invite_heading="Пригласить в поездку" invite_description="Поделитесь ссылкой в чате. Её смогут принять все участники, пока она действует." %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

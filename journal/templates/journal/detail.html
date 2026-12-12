@@ -1,0 +1,43 @@
+{% extends 'journal/base.html' %}
+{% block title %}{{ ride.place }} · {{ ride.date_label }}{% endblock %}
+{% block content %}
+<div class="journal-page journal-narrow">
+  <a class="journal-back" href="{% url 'journal:list' %}">← В дневник</a>
+  <div class="journal-head">
+    <h1>{{ ride.place }}<span class="title-dot">.</span></h1>
+    {% if is_owner %}<a class="btn btn-secondary" href="{% url 'journal:edit' ride.pk %}">Редактировать</a>
+    {% elif participation %}<a class="btn btn-secondary" href="{% url 'journal:personal' ride.pk %}">Моё время и сетап</a>
+    {% elif can_join %}<a class="btn btn-primary" href="{% url 'journal:join' ride.pk %}">{% include 'icon.html' with name='plus' %} Я тоже катался</a>{% endif %}
+  </div>
+  <section class="journal-summary journal-detail-summary" aria-label="Данные катания">
+    <div class="journal-summary-stats">
+      <div>{% include 'icon.html' with name='calendar' %}<span>Дата</span><strong>{{ ride.date_label }}</strong></div>
+      {% if participation %}<div>{% include 'icon.html' with name='clock' %}<span>Моё время</span><strong>{{ participation.duration_label }}</strong></div>{% endif %}
+    </div>
+    {% if trip %}<a class="journal-inverted-link" href="{{ trip.get_absolute_url }}">{{ trip.name }} {% include 'icon.html' with name='arrow' %}</a>{% endif %}
+  </section>
+  {% if companions or ride.companions or ride.coach or ride.notes %}
+    <section class="journal-panel journal-detail-panel">
+      <h2>О катании</h2>
+      {% if companions or ride.companions or ride.coach %}<dl class="journal-facts">
+        {% if companions %}<div><dt>Райдеры</dt><dd><ul class="journal-inline-list">{% for name, joined in companions %}<li>{{ name }}{% if not joined %} <span>отмечен</span>{% endif %}</li>{% endfor %}</ul></dd></div>{% endif %}
+        {% if ride.companions %}<div><dt>Спутники</dt><dd>{{ ride.companions }}</dd></div>{% endif %}
+        {% if ride.coach %}<div><dt>Тренер</dt><dd>{{ ride.coach }}</dd></div>{% endif %}
+      </dl>{% endif %}
+      {% if ride.notes %}<div class="journal-note">{{ ride.notes|linebreaksbr }}</div>{% endif %}
+    </section>
+  {% endif %}
+  {% if participation %}
+    <section class="journal-panel journal-detail-panel">
+      <div class="journal-panel-head"><h2>Навыки на этой каталке</h2><a class="btn btn-secondary" href="{% url 'progression:index' %}?ride={{ ride.pk }}#roadmap">Отметить навык</a></div>
+      {% if my_skills %}<ul>{% for skill in my_skills %}<li><a href="{% url 'progression:skill' skill.slug %}">{{ skill.title }}</a></li>{% endfor %}</ul>{% endif %}
+    </section>
+  {% endif %}
+  {% if participation.gear_snapshot %}
+    <section class="journal-panel journal-detail-panel">
+      <div class="journal-panel-head"><h2>Сетап на этом катании</h2><span class="journal-pill">{{ participation.gear_snapshot.name }}</span></div>
+      {% include 'journal/gear_values.html' with snapshot=participation.gear_snapshot %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

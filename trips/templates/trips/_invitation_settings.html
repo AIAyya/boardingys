@@ -1,0 +1,30 @@
+<section class="team-panel team-invite-settings" aria-labelledby="team-share-title">
+  <div class="team-panel-heading">
+    <span class="team-tile-icon">{% include "icon.html" with name="friends" %}</span>
+    <div>
+      <h2 id="team-share-title">{{ invite_heading }}</h2>
+      <p>{{ invite_description }}</p>
+    </div>
+  </div>
+  {% if active_invitation %}
+    <div data-invitation>
+      <label class="team-link-label" for="invitation-link">Ссылка-приглашение</label>
+      <div class="team-copy-row">
+        <input id="invitation-link" type="url" readonly value="{{ invitation_url }}" data-invitation-url>
+        <button type="button" class="team-btn team-btn--dark" data-copy-invitation hidden>Копировать</button>
+      </div>
+      <p class="team-copy-status" role="status" data-copy-status></p>
+    </div>
+    <form method="post" action="{% url 'trips:revoke_invite' active_invitation.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="team-btn team-btn--outline">Отозвать ссылку</button>
+    </form>
+  {% else %}
+    <form method="post" action="{{ create_invite_url }}">
+      {% csrf_token %}
+      <button type="submit" class="team-btn team-btn--dark">
+        {% include "icon.html" with name="plus" %} Создать ссылку
+      </button>
+    </form>
+  {% endif %}
+</section>
