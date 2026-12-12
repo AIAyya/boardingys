@@ -7,7 +7,7 @@
 <script src="{% static 'shell.js' %}" defer></script>
 </head><body>
 <a class="skip" href="#main">К содержанию</a>
-<div class="mobile-head"><a href="/" class="brand" aria-label="Boardlog, обзор">{% include "brand.html" %}</a><button type="button" class="menu-button" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">{% include "icon.html" with name="menu" %}</button></div>
+<div class="mobile-head"><a href="/" class="brand" aria-label="Boardlog, обзор">{% include "brand.html" %}</a><button type="button" class="menu-button" data-tour="menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">{% include "icon.html" with name="menu" %}</button></div>
 <button type="button" class="backdrop" tabindex="-1" aria-label="Закрыть меню" hidden></button>
 <aside id="sidebar" class="sidebar">
 <a href="/" class="brand desktop-brand" aria-label="Boardlog, обзор">{% include "brand.html" %}</a>
@@ -15,12 +15,12 @@
 <nav aria-label="Основная навигация">
 <div class="nav-caption">КАБИНЕТ</div>
 <a class="nav-link{% if request.path == '/' %} selected{% endif %}" href="/">{% include 'icon.html' with name='overview' %}<span>Обзор</span></a>
-<a class="nav-link{% if request.resolver_match.namespace == 'journal' and '/gear/' not in request.path %} selected{% endif %}" href="/journal/">{% include 'icon.html' with name='book' %}<span>Дневник</span></a>
-<a class="nav-link{% if request.resolver_match.namespace == 'progression' %} selected{% endif %}" href="/progress/">{% include 'icon.html' with name='trend' %}<span>Мой прогресс</span></a>
-<a class="nav-link{% if '/gear/' in request.path %} selected{% endif %}" href="/journal/gear/">{% include 'icon.html' with name='board' %}<span>Мой сетап</span></a>
+<a class="nav-link{% if request.resolver_match.namespace == 'journal' and '/gear/' not in request.path %} selected{% endif %}" data-tour="journal" href="/journal/">{% include 'icon.html' with name='book' %}<span>Дневник</span></a>
+<a class="nav-link{% if request.resolver_match.namespace == 'progression' %} selected{% endif %}" data-tour="progress" href="/progress/">{% include 'icon.html' with name='trend' %}<span>Мой прогресс</span></a>
+<a class="nav-link{% if '/gear/' in request.path %} selected{% endif %}" data-tour="gear" href="/journal/gear/">{% include 'icon.html' with name='board' %}<span>Мой сетап</span></a>
 <div class="nav-caption divided">КОМАНДА</div>
-<a class="nav-link{% if request.resolver_match.namespace == 'trips' and '/friends/' not in request.path %} selected{% endif %}" href="/trips/">{% include 'icon.html' with name='mountain' %}<span>Поездки</span></a>
-<a class="nav-link{% if '/friends/' in request.path %} selected{% endif %}" href="/trips/friends/">{% include 'icon.html' with name='friends' %}<span>Друзья</span></a>
+<a class="nav-link{% if request.resolver_match.namespace == 'trips' and '/friends/' not in request.path %} selected{% endif %}" data-tour="trips" href="/trips/">{% include 'icon.html' with name='mountain' %}<span>Поездки</span></a>
+<a class="nav-link{% if '/friends/' in request.path %} selected{% endif %}" data-tour="friends" href="/trips/friends/">{% include 'icon.html' with name='friends' %}<span>Друзья</span></a>
 </nav>
 <div class="side-spacer"></div>
 <div class="side-bottom"><a class="nav-link" href="/accounts/profile/">{% include 'icon.html' with name='profile' %}<span>Мой профиль</span></a></div>

@@ -1,0 +1,47 @@
+<section id="buddy-chat" aria-label="Диалог с Бадди" hidden>
+  <div class="chat-toolbar">
+    <div class="chat-progress">
+      <span data-progress></span>
+      <span class="chat-track" aria-hidden="true"></span>
+    </div>
+    {% include "buddy_voice.html" %}
+  </div>
+  <div class="chat-history" role="region" aria-label="История диалога" tabindex="0" hidden></div>
+  <div class="chat-scene">
+    <div class="chat-rider">{% include "buddy_rider.html" %}</div>
+    <div class="chat-bubble">
+      <span class="chat-name">Бадди</span>
+      <div aria-live="polite" aria-atomic="true">
+        <p data-intro></p>
+        <h2 tabindex="-1" data-question></h2>
+      </div>
+    </div>
+  </div>
+  <div class="chat-body">
+    <form class="chat-composer" autocomplete="off">
+      <div class="chat-write">
+        <input type="text" data-draft aria-label="Ваш ответ" placeholder="Ваш ответ" maxlength="500" enterkeyhint="send">
+        <button type="submit" data-send aria-label="Отправить" title="Отправить" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </button>
+      </div>
+      <button type="button" data-mic aria-label="Ответить голосом" aria-describedby="mic-notice" title="Ответить голосом">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/>
+        </svg>
+      </button>
+      <button type="button" data-mic-stop hidden>Остановить</button>
+      <button type="button" data-mic-cancel hidden>Отменить</button>
+      <span role="status" data-mic-status></span>
+      <span id="mic-notice">При диктовке браузер может отправить аудио в сервис распознавания речи.</span>
+    </form>
+    <div data-options></div>
+    <div class="chat-actions" hidden>
+      <button type="button" class="btn btn-secondary" data-skip>Пропустить</button>
+      <button type="button" class="btn btn-primary" data-confirm>Готово</button>
+    </div>
+    <button type="submit" class="btn btn-primary" data-submit disabled form="assessment" name="via_chat" value="1" hidden>
+      Продолжить {% include "icon.html" with name="arrow" %}
+    </button>
+  </div>
+</section>

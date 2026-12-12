@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
@@ -72,6 +73,8 @@ def onboarding(request):
             )
             if updated:
                 mark_preowned_skills(request.user, form.cleaned_data["skills"])
+        if updated and request.POST.get("via_chat") == "1" and target in ("", reverse("dashboard")):
+            request.session["offer_buddy_tour"] = True
         return redirect(target or "dashboard")
     return render(request, "accounts/onboarding.html", {"form": form, "next": target})
 
