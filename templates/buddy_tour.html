@@ -1,0 +1,18 @@
+<section id="buddy-tour" aria-label="Экскурсия с Бадди" hidden{% if offer_buddy_tour %} data-offer{% endif %}>
+  {% include 'buddy_rider.html' %}
+  <div class="tour-content">
+    <div class="tour-tools">
+      <span class="overline">БАДДИ <span data-step></span></span>
+      {% include 'buddy_voice.html' %}
+      <button type="button" class="tour-close" aria-label="Закрыть экскурсию">{% include 'icon.html' with name='close' %}</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <h2 tabindex="-1">Уровень определён!</h2>
+      <p id="tour-description">Показать, где записать первую каталку и как найти следующий навык?</p>
+    </div>
+    <div class="tour-actions">
+      <button type="button" class="btn btn-secondary" data-back>Пропустить</button>
+      <button type="button" class="btn btn-primary" data-next>Показать разделы</button>
+    </div>
+  </div>
+</section>

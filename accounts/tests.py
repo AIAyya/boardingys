@@ -89,6 +89,86 @@ class AccountTests(TestCase):
                 self.assertRedirects(self.client.get(path), expected)
 
 
+class OnboardingTests(TestCase):
+    answers = {"experience": "3", "technique": "2", "terrain": "2", "skills": ["edge-stop"]}
+
+    def setUp(self):
+        self.onboarding = reverse("accounts:onboarding")
+        self.dashboard = reverse("dashboard")
+
+    def test_chat_and_form_save_the_same_answers_and_only_chat_offers_a_tour(self):
+        for mode, extra in (("chat", {"via_chat": "1"}), ("form", {})):
+            with self.subTest(mode=mode):
+                user = get_user_model().objects.create_user(mode)
+                self.client.force_login(user)
+                response = self.client.post(self.onboarding, {**self.answers, **extra}, follow=True)
+                self.assertRedirects(response, self.dashboard)
+                self.assertIs(response.context["offer_buddy_tour"], mode == "chat")
+                self.assertFalse(self.client.get(self.dashboard).context["offer_buddy_tour"])
+                user.rider.refresh_from_db()
+                self.assertTrue(user.rider.onboarded)
+                self.assertEqual(user.rider.assessment, {"experience": 3, "technique": 2, "terrain": 2})
+                self.assertEqual(user.rider.level, 2)
+                skill = RiderSkill.objects.get(user=user)
+                self.assertEqual(skill.slug, "edge-stop")
+                self.assertEqual(skill.status, RiderSkill.Status.MASTERED)
+
+    def test_resubmission_and_returning_login_do_not_restart_onboarding(self):
+        user = get_user_model().objects.create_user("anna", password=PASSWORD)
+        self.client.force_login(user)
+        data = {**self.answers, "via_chat": "1", "next": self.dashboard}
+        first = self.client.post(self.onboarding, data, follow=True)
+        self.assertTrue(first.context["offer_buddy_tour"])
+        repeated = self.client.post(self.onboarding, {
+            **data, "technique": "5", "skills": ["edge-stop", "ollie"],
+        }, follow=True)
+        self.assertRedirects(repeated, self.dashboard)
+        self.assertFalse(repeated.context["offer_buddy_tour"])
+        user.rider.refresh_from_db()
+        self.assertEqual(user.rider.assessment["technique"], 2)
+        self.assertEqual(user.rider.level, 2)
+        self.assertEqual(RiderSkill.objects.get(user=user).slug, "edge-stop")
+
+        self.client.post(reverse("accounts:logout"))
+        signed_in = self.client.post(reverse("accounts:login"), {
+            "username": user.username, "password": PASSWORD,
+        }, follow=True)
+        self.assertRedirects(signed_in, self.dashboard)
+        self.assertFalse(signed_in.context["offer_buddy_tour"])
+
+    def test_invalid_chat_preserves_other_answers_and_next_without_saving(self):
+        user = get_user_model().objects.create_user("anna")
+        self.client.force_login(user)
+        target = "/trips/invite/example/?from=friend"
+        for invalid, destination in (("6", self.dashboard), ("", target)):
+            with self.subTest(technique=invalid):
+                response = self.client.post(self.onboarding, {
+                    **self.answers, "technique": invalid, "via_chat": "1", "next": destination,
+                })
+                self.assertEqual(response.status_code, 200)
+                form = response.context["form"]
+                self.assertIn("technique", form.errors)
+                for key in ("experience", "terrain", "skills"):
+                    self.assertEqual(form[key].value(), self.answers[key])
+                self.assertEqual(response.context["next"], destination)
+                self.assertNotIn("offer_buddy_tour", self.client.session)
+                user.rider.refresh_from_db()
+                self.assertFalse(user.rider.onboarded)
+                self.assertFalse(RiderSkill.objects.filter(user=user).exists())
+
+    def test_chat_rejects_external_next_and_requires_csrf(self):
+        user = get_user_model().objects.create_user("anna")
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(user)
+        data = {**self.answers, "via_chat": "1", "next": "//example.org/foo"}
+        self.assertEqual(client.post(self.onboarding, data).status_code, 403)
+        page = client.get(self.onboarding)
+        data["csrfmiddlewaretoken"] = page.cookies[settings.CSRF_COOKIE_NAME].value
+        response = client.post(self.onboarding, data, follow=True)
+        self.assertRedirects(response, self.dashboard)
+        self.assertTrue(response.context["offer_buddy_tour"])
+
+
 class PasskeyTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user("anna", password=PASSWORD)

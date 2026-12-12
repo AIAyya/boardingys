@@ -1,14 +1,22 @@
 {% extends 'base.html' %}{% load static %}
 {% block title %}Обзор сезона{% endblock %}
+{% block extra_head %}
+{% if user.is_authenticated %}
+<link rel="stylesheet" href="{% static 'buddy.css' %}">
+<link rel="stylesheet" href="{% static 'buddy-tour.css' %}">
+<script type="module" src="{% static 'buddy-tour.js' %}"></script>
+{% endif %}
+{% endblock %}
 {% block content %}
 <div class="dash-heading"><h1>Обзор сезона<span class="title-dot">.</span></h1>
 <form class="season-form" method="get">{% include 'icon.html' with name='calendar' %}<select name="season" aria-label="Выбрать сезон" id="season">{% for year,label in seasons %}<option value="{{ year|stringformat:'d' }}"{% if year == selected %} selected{% endif %}>Сезон {{ label }}</option>{% endfor %}</select>{% include 'icon.html' with name='down' %}<noscript><button>Применить</button></noscript></form></div>
 <section class="hero" aria-label="Дневник райдера">
 <div class="hero-content"><div class="hero-tag"><span class="slashmark" aria-hidden="true">///</span> СНОУБОРД</div>
 <h2>ДНЕВНИК<br><em>РАЙДЕРА</em></h2>
-<a class="hero-cta" href="/journal/new/">{% include 'icon.html' with name='plus' %} Записать каталку</a></div>
+<a class="hero-cta" data-tour="record" href="/journal/new/">{% include 'icon.html' with name='plus' %} Записать каталку</a></div>
 <div class="hero-stamp" aria-hidden="true"><span></span><i></i><b></b></div>
 </section>
+{% if user.is_authenticated %}{% include 'buddy_tour.html' %}{% endif %}
 <div class="kpi-grid">
 <a class="kpi" href="/journal/?season={{ journal_season }}"><div class="kpi-icon k-lime">{% include 'icon.html' with name='clock' %}</div><div class="kpi-details"><span>Время на склоне</span><strong>{{ hours }}<small>ч</small></strong></div><i class="kpi-corner"></i></a>
 <a class="kpi" href="/journal/?season={{ journal_season }}"><div class="kpi-icon k-blue">{% include 'icon.html' with name='mountain' %}</div><div class="kpi-details"><span>Каталок за сезон</span><strong>{{ ride_count }}</strong></div><i class="kpi-corner"></i></a>

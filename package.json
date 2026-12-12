@@ -1,5 +1,6 @@
 {
   "name": "boardingys",
+  "type": "module",
   "private": true,
   "scripts": {
     "openspec": "openspec"
