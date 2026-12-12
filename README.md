@@ -82,7 +82,7 @@ docker compose exec web python manage.py test
 
 ```bash
 npm ci
-npm run openspec -- validate snowboard-rider-app --strict
+npm run openspec -- validate --specs --strict
 ```
 
-Описание изменения и сценарии находятся в каталоге [snowboard-rider-app](openspec/changes/snowboard-rider-app).
+Сценарии описаны в [основных спецификациях](openspec/specs). Историю первой версии можно посмотреть в [архиве snowboard-rider-app](openspec/changes/archive/2026-12-12-snowboard-rider-app).
