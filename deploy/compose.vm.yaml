@@ -1,0 +1,21 @@
+name: boardlog
+services:
+  web:
+    build: ..
+    restart: unless-stopped
+    environment:
+      APP_ORIGIN: "https://${BOARDLOG_IP:?Set BOARDLOG_IP to the public IPv4 address}:8443"
+      TRUST_X_FORWARDED_PROTO: "1"
+      BOARDLOG_SHARED_HOST: "1"
+    ports:
+      - "127.0.0.1:3100:3000"
+    volumes:
+      - boardlog-data:/data
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  boardlog-data:

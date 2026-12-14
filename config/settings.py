@@ -125,6 +125,13 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 
+# Browser cookies are shared across ports on the same host.
+BOARDLOG_SHARED_HOST = env_flag("BOARDLOG_SHARED_HOST")
+if BOARDLOG_SHARED_HOST:
+    SESSION_COOKIE_NAME = "boardlog_sessionid"
+    CSRF_COOKIE_NAME = "boardlog_csrftoken"
+    MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
+
 SESSION_COOKIE_AGE = 30 * 24 * 60 * 60
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"

@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from webauthn.helpers import bytes_to_base64url
@@ -22,6 +22,32 @@ PASSWORD = "Cedar-ridge-lift-41!"
 
 
 class AccountTests(TestCase):
+    @override_settings(ALLOWED_HOSTS=["192.0.2.1"], CSRF_TRUSTED_ORIGINS=["https://192.0.2.1:8443"])
+    def test_login_checks_origin_port_and_leaves_other_apps_cookies_alone(self):
+        user = get_user_model().objects.create_user("anna", password=PASSWORD)
+        client = Client(enforce_csrf_checks=True, HTTP_HOST="192.0.2.1:8443")
+        # In shared-host mode our neighbour can own the default Django names.
+        ours, theirs = ("boardlog_", "") if settings.BOARDLOG_SHARED_HOST else ("", "other_")
+        client.cookies[theirs + "sessionid"] = "other-session"
+        client.cookies[theirs + "csrftoken"] = "a" * 32
+        url = reverse("accounts:login")
+        page = client.get(url, secure=True)
+        data = {
+            "username": user.username, "password": PASSWORD,
+            "csrfmiddlewaretoken": page.cookies[ours + "csrftoken"].value,
+        }
+        rejected = client.post(url, data, secure=True, HTTP_ORIGIN="https://192.0.2.1")
+        self.assertEqual(rejected.status_code, 403)
+        origin = "https://192.0.2.1:8443"
+        wrong_token = {**data, "csrfmiddlewaretoken": client.cookies[theirs + "csrftoken"].value}
+        self.assertEqual(client.post(url, wrong_token, secure=True, HTTP_ORIGIN=origin).status_code, 403)
+        signed_in = client.post(url, data, secure=True, HTTP_ORIGIN=origin)
+        self.assertRedirects(signed_in, reverse("accounts:onboarding"), fetch_redirect_response=False)
+        self.assertIn(ours + "sessionid", signed_in.cookies)
+        self.assertEqual(client.session["_auth_user_id"], str(user.pk))
+        self.assertEqual(client.cookies[theirs + "sessionid"].value, "other-session")
+        self.assertEqual(client.cookies[theirs + "csrftoken"].value, "a" * 32)
+
     def test_registration_assessment_and_return_to_invitation(self):
         target = "/trips/invite/example/?from=friend"
         start = self.client.post(reverse("accounts:register"), {
