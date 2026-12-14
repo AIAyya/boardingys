@@ -85,6 +85,10 @@ def dashboard(request):
         row['hours'] = number(row['minutes'] / 60)
     bars, ticks = chart_data(months)
     return render(request, 'dashboard.html', {
+        'offer_buddy_tour': (
+            request.user.is_authenticated and request.method == 'GET'
+            and request.session.pop('offer_buddy_tour', False)
+        ),
         'seasons': [(y, f'{y}/{str(y+1)[-2:]}') for y in sorted(years, reverse=True)],
         'selected': selected, 'journal_season': f'{selected}/{selected + 1}',
         'hours': number(summary['season_minutes'] / 60), 'ride_count': summary['season_count'],

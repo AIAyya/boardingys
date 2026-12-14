@@ -1,4 +1,6 @@
 (() => {
+  const replay = document.getElementById("replay-tour");
+  if (replay) replay.hidden = false;
   const sidebar = document.getElementById("sidebar");
   const menu = document.querySelector(".menu-button");
   const backdrop = document.querySelector(".backdrop");
@@ -9,6 +11,7 @@
     backdrop.hidden = !open;
     if (open) closer.focus();
     else menu.focus();
+    menu.dispatchEvent(new Event("menu-toggle"));
   }
   menu.addEventListener("click", () => toggle(true));
   [closer, backdrop].forEach((el) =>
@@ -16,10 +19,13 @@
   );
   document.addEventListener("keydown", (e) => {
     if (!document.body.classList.contains("menu-open")) return;
-    if (e.key === "Escape") toggle(false);
+    if (e.key === "Escape") {
+      e.preventDefault();
+      toggle(false);
+    }
     if (e.key === "Tab") {
       const links = Array.from(sidebar.querySelectorAll("a,button")).filter(
-        (el) => el.offsetWidth,
+        (el) => el.offsetWidth && !el.disabled,
       );
       if (e.shiftKey && document.activeElement === links[0]) {
         e.preventDefault();

@@ -1,0 +1,62 @@
+.buddy-rider {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.buddy-head {
+  transform-origin: 73px 87px;
+  transform: rotate(-5deg);
+}
+.buddy-smile {
+  transform-origin: 80px 77px;
+}
+.buddy-arm {
+  transform-origin: 118px 98px;
+  transform: rotate(6deg);
+}
+.buddy-finger,
+[data-pose="point"] .buddy-mitten {
+  display: none;
+}
+[data-pose="point"] .buddy-finger {
+  display: inline;
+}
+[data-pose="point"] .buddy-arm {
+  transform: rotate(56deg) scale(.63);
+}
+[data-listening="true"] .buddy-arm {
+  transform: rotate(-26deg);
+}
+[data-listening="true"] .buddy-head {
+  transform: rotate(7deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .buddy-arm,
+  .buddy-head {
+    transition: transform .22s ease-out;
+  }
+  .buddy-arm {
+    animation: buddy-wave .45s .35s 2 ease-in-out;
+  }
+  [data-pose="point"] .buddy-arm,
+  [data-listening="true"] .buddy-arm {
+    animation: none;
+  }
+  [data-speaking="true"] .buddy-head {
+    animation: buddy-nod .65s infinite ease-in-out;
+  }
+  [data-speaking="true"] .buddy-smile {
+    animation: buddy-talk .24s infinite alternate;
+  }
+}
+@keyframes buddy-wave {
+  30% { transform: rotate(15deg); }
+  70% { transform: rotate(-6deg); }
+}
+@keyframes buddy-nod {
+  50% { transform: rotate(-2deg) translateY(2px); }
+}
+@keyframes buddy-talk {
+  to { transform: scaleY(.35); }
+}

@@ -21,10 +21,13 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote_plus, urlsplit
 from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
+
+from browser_tour import check_replay, check_tour
+from browser_voice import VOICE_MARKER, check_voice, install_voice
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,21 +93,102 @@ def wait_for_server(server):
     raise RuntimeError(f"Boardlog did not start at {ORIGIN}")
 
 
-def register(page, username, name, return_path=None):
+def register(page, username, name):
     page.get_by_role("heading", name="Создать аккаунт").wait_for()
+    expect(page.locator(".buddy-rider")).to_have_count(0)
     page.locator('[name="first_name"]').fill(name)
     page.locator('[name="username"]').fill(username)
     page.locator('[name="password1"]').fill(PASSWORD)
     page.locator('[name="password2"]').fill(PASSWORD)
     page.get_by_role("button", name="Зарегистрироваться", exact=True).click()
     expect(page.get_by_role("heading", name="Ваш стартовый уровень")).to_be_visible()
-    if return_path:
-        assert parse_qs(urlsplit(page.url).query)["next"] == [return_path], page.url
+
+
+def ordinary_form(page):
     page.locator('[name="experience"]').select_option("3")
     page.locator('[name="technique"]').select_option("2")
     page.locator('[name="terrain"]').select_option("1")
     page.get_by_role("button", name="Продолжить", exact=True).click()
-    expect(page).to_have_url(ORIGIN + (return_path or "/"))
+    expect(page).to_have_url(ORIGIN + "/")
+    expect(page.locator("#buddy-tour")).to_be_hidden()
+
+
+def check_onboarding(browser, mobile):
+    size = {"width": 390, "height": 844} if mobile else {"width": 1440, "height": 960}
+    context = browser.new_context(base_url=ORIGIN, viewport=size, is_mobile=mobile, has_touch=mobile,
+                                  reduced_motion="reduce" if mobile else "no-preference")
+    page = context.new_page()
+    errors = []
+    requests = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    install_voice(page)
+    page.goto("/accounts/register/")
+    page.locator("#accept-cookie").click()
+    register(page, f"buddy-{size['width']}", "Саша")
+    chat = page.locator("#buddy-chat")
+    expect(chat.locator(".buddy-rider")).to_be_visible()
+    if mobile:
+        assert not chat.evaluate("el => el.getAnimations({subtree:true}).length")
+        expect(chat.locator("[data-mic]")).to_be_in_viewport()
+    assert_no_horizontal_overflow(page)
+    page.on("request", lambda r: requests.append((r.method, r.url, r.post_data or "")))
+    check_voice(page)
+    chat.get_by_role("button", name="Связываю повороты на пологом склоне").click()
+    draft = chat.locator("[data-draft]")
+    draft.fill("На трассах")
+    draft.press("Enter")
+    expect(chat.locator("[data-question]")).to_contain_text("каких трассах")
+    expect(page.locator('[name="terrain"]')).to_have_value("")
+    draft.fill("На простых подготовленных")
+    draft.press("Enter")
+    chat.locator("[data-skip]").click()
+    expect(draft).to_have_value("На простых подготовленных")
+    draft.press("Enter")
+    chat.locator("[data-confirm]").click()
+
+    if mobile:
+        chat.locator("[data-mic]").click()
+        page.locator(".menu-button").click()
+        assert page.evaluate("!mockVoice.attempt.active")
+        page.keyboard.press("Escape")
+    chat.locator("[data-mic]").click()
+    chat.locator('[value="edge-stop"]').check()
+    assert page.evaluate("!mockVoice.attempt.active")
+    page.evaluate("mockVoice.attempt.result('Поздний ответ')")
+    expect(draft).to_have_value("")
+    draft.fill("Останавливаюсь на обоих кантах, держу баланс на плоской доске, олли пока не умею")
+    draft.press("Enter")
+    expect(chat.locator("input:checked")).to_have_count(2)
+    expect(chat.locator('[value="ollie"]')).not_to_be_checked()
+    chat.locator('[value="flat-balance"]').uncheck()
+    chat.locator("[data-confirm]").click()
+    review = chat.locator(".chat-review")
+    expect(review).to_contain_text(SKILL)
+    review.get_by_role("button", name=re.compile("Где вам комфортно")).click()
+    chat.get_by_role("button", name="На трассах средней сложности").click()
+    expect(review).to_contain_text("На трассах средней сложности")
+    expect(review).to_contain_text(SKILL)
+    assert_no_horizontal_overflow(page)
+    assert not any(method == "POST" for method, _, _ in requests)
+    chat.locator("[data-submit]").click()
+    expect(page).to_have_url(ORIGIN + "/")
+
+    payload, = [parse_qs(body) for method, _, body in requests if method == "POST"]
+    assert payload.pop("csrfmiddlewaretoken")
+    assert payload == {"experience": ["3"], "technique": ["2"], "terrain": ["3"],
+                       "skills": ["edge-stop"], "via_chat": ["1"]}
+    stores = page.evaluate("JSON.stringify([localStorage, sessionStorage, document.cookie])")
+    for phrase in (VOICE_MARKER, "Катаюсь второй сезон", "держу баланс"):
+        assert phrase not in stores
+        assert all(phrase not in unquote_plus(url + body) for _, url, body in requests)
+    check_tour(page, mobile)
+    page.locator('[name="place"]').fill(RIDE)
+    page.locator('[name="hours"]').fill("1:30")
+    page.get_by_role("button", name="Сохранить катание").click()
+    expect(page.get_by_role("heading", name=re.compile(RIDE))).to_be_visible()
+    check_dashboard_hours(page, "1,5")
+    assert not errors, errors
+    context.close()
 
 
 def check_passkey(page):
@@ -153,6 +237,7 @@ def assert_no_horizontal_overflow(page):
 
 def check_dashboard_layout(page, *, mobile):
     page.goto("/")
+    expect(page.locator(".buddy-rider")).to_have_count(0)
     page.get_by_role("button", name="Понятно", exact=True).click()
     expect(page.get_by_role("heading", name="Обзор сезона", exact=False)).to_be_visible()
     assert_no_horizontal_overflow(page)
@@ -206,7 +291,21 @@ def check_invite(guest, trip_path, invite_path):
     expect(guest.get_by_role("heading", name="Приглашение в поездку")).to_be_visible()
     guest.get_by_role("link", name="Создать аккаунт", exact=True).click()
     assert parse_qs(urlsplit(guest.url).query)["next"] == [invite_path], guest.url
-    register(guest, "witness-smoke", "Кира", return_path=invite_path)
+    register(guest, "witness-smoke", "Кира")
+    assert parse_qs(urlsplit(guest.url).query)["next"] == [invite_path]
+    guest.get_by_role("button", name="Катаюсь один или два сезона").click()
+    guest.get_by_role("button", name="Связываю повороты на пологом склоне").click()
+    guest.locator("#switch-mode").click()
+    expect(guest.locator('[name="experience"]')).to_have_value("3")
+    expect(guest.locator('[name="technique"]')).to_have_value("2")
+    guest.locator('[name="terrain"]').select_option("1")
+    guest.locator("#switch-mode").click()
+    expect(guest.locator("[data-question]")).to_have_text("Какие навыки уже есть?")
+    guest.get_by_role("button", name="Пропустить").click()
+    expect(guest.locator(".chat-review")).to_contain_text("Не выбраны")
+    guest.get_by_role("button", name="Продолжить").click()
+    expect(guest).to_have_url(ORIGIN + invite_path)
+    check_replay(guest)
     assert guest.goto(trip_path).status == 404, guest.url
     guest.goto(invite_path)
     guest.get_by_role("button", name="Принять приглашение").click()
@@ -309,12 +408,20 @@ def run_browser(chromium):
             check_dashboard_layout(guest, mobile=True)
             owner.goto("/accounts/register/")
             register(owner, "owner-smoke", "Алекс")
+            owner.get_by_role("button", name="Обычная анкета").click()
+            ordinary_form(owner)
             check_passkey(owner)
             trip_path, invite_path = create_trip(owner)
             check_invite(guest, trip_path, invite_path)
             check_shared_ride(owner, guest, trip_path)
             check_witness(owner, guest, trip_path)
             connect_riders(owner, guest)
+            for mobile_size in (False, True):
+                check_onboarding(browser, mobile_size)
+            plain = browser.new_page(base_url=ORIGIN, java_script_enabled=False)
+            plain.goto("/accounts/register/")
+            register(plain, "no-script", "Яна")
+            ordinary_form(plain)
             assert not browser_errors, browser_errors
         finally:
             browser.close()
@@ -327,7 +434,7 @@ def main():
     args = parser.parse_args()
     with development_server(args.django_python):
         run_browser(args.chromium)
-    print("Browser smoke passed on desktop and mobile, including WebAuthn, shared hours, and witness confirmation.")
+    print("Browser smoke passed, including Buddy, simulated speech, tours, WebAuthn and shared rides.")
 
 
 if __name__ == "__main__":

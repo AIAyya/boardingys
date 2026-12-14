@@ -138,12 +138,16 @@ class TripsTests(TestCase):
         )
         self.assertRedirects(registered, f"{onboarding_url}?{query}", fetch_redirect_response=False)
         answered = self.client.post(
-            onboarding_url, {"experience": 1, "technique": 1, "terrain": 1, "next": path}
+            onboarding_url,
+            {"experience": 1, "technique": 1, "terrain": 1, "next": path, "via_chat": "1"},
+            follow=True,
         )
         self.assertRedirects(answered, path)
+        self.assertContains(answered, "Принять приглашение")
         self.assertFalse(self.trip.memberships.filter(user__username="new-rider").exists())
         self.assertRedirects(self.client.post(path), self.trip.get_absolute_url())
         self.assertTrue(self.trip.memberships.filter(user__username="new-rider").exists())
+        self.assertFalse(self.client.get(reverse("dashboard")).context["offer_buddy_tour"])
 
     def test_trip_ride_feed_profile_and_teammate_witness(self):
         TripMembership.objects.create(trip=self.trip, user=self.rider)

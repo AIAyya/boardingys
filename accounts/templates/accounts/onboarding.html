@@ -1,15 +1,22 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Стартовый уровень{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}">
+<link rel="stylesheet" href="{% static 'buddy.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/onboarding.css' %}">
+<script type="module" src="{% static 'accounts/onboarding.js' %}"></script>
+{% endblock %}
 {% block content %}
-<div class="account-narrow">
+<div class="onboarding">
   <header class="page-heading">
     <h1>Ваш стартовый уровень</h1>
-    <p>Расскажите о своём катании, чтобы начать с подходящего уровня и увидеть следующие шаги.</p>
+    <button type="button" class="link-button" id="switch-mode" hidden>Обычная анкета</button>
   </header>
-  <section class="card account-panel">
-    <form method="post" class="account-form">
+  {% include "accounts/chat.html" %}
+  <section class="card account-panel" id="ordinary">
+    <p>Расскажите о своём катании, чтобы начать с подходящего уровня и увидеть следующие шаги.</p>
+    <form method="post" class="account-form" id="assessment"{% if form.errors %} data-errors{% endif %}>
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next }}">
       {{ form.non_field_errors }}
