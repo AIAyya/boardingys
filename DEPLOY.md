@@ -75,7 +75,7 @@ if ($LASTEXITCODE -ne 0 -or $stage -notmatch '^/tmp/boardlog\.[a-zA-Z0-9]{12}$')
 scp @sshOptions $bundle "${target}:$stage/app.tar.gz"
 if ($LASTEXITCODE -ne 0) { throw 'Transfer failed' }
 Write-Host "stage=$stage rev=$rev"
-Get-FileHash -Algorithm SHA256 $bundle
+(Get-FileHash -Algorithm SHA256 $bundle).Hash
 ```
 
 ## 3. Проверьте TLS и запустите приложение
@@ -91,18 +91,22 @@ stage='<каталог mktemp>'
 sha256sum "$stage/app.tar.gz"
 ```
 
-После сверки выполните следующие команды. При повторном деплое используйте существующий каталог только после проверки, что он принадлежит этой установке BOARDLOG.
+После сверки выполните следующие команды. При повторном деплое используйте существующий каталог только после проверки, что он принадлежит этой установке BOARDLOG. Перед обновлением сделайте резервную копию по разделу 6 в отдельной сессии.
 
 ```bash
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 base=/opt/boardlog
 mkdir -p "$base/releases"
-cd "$base/releases"
-release=$(mktemp -d "$rev.XXXXXXXX")
+release=$(mktemp -d "$base/releases/$rev.XXXXXXXX")
 cd "$release"
 tar -xzf "$stage/app.tar.gz" --no-same-owner
 bash deploy/nginx.sh "$ip" > "$release/boardlog.conf"
-printf 'BOARDLOG_IP=%s\n' "$ip" > "$base/.env"
+if [[ -e "$base/.env" || -L "$base/.env" ]]; then
+    [[ -f "$base/.env" && ! -L "$base/.env" ]]
+    grep -Fxq "BOARDLOG_IP=$ip" "$base/.env"
+else
+    printf 'BOARDLOG_IP=%s\n' "$ip" > "$base/.env"
+fi
 dc() { docker compose -p boardlog --env-file "$base/.env" -f "$release/deploy/compose.vm.yaml" "$@"; }
 dc config --quiet
 dc build web
@@ -110,7 +114,7 @@ dc build web
 
 [deploy/nginx.sh](deploy/nginx.sh) проверяет текущий сайт через loopback, доверенную цепочку и IP в сертификате, сверяет сертификат с конфигурацией Nginx и ищет автопродление Certbot. Он выводит проект отдельного сайта. Сертификаты и конфигурацию сервера скрипт не меняет. При ошибке выясните причину. Если есть предупреждение об автопродлении, проверьте реальное расписание и reload после продления, особенно для короткоживущего IP-сертификата. Не отключайте проверку TLS и не заменяйте действующий сертификат Miniwork.
 
-Перед обновлением уже работающего BOARDLOG сделайте резервную копию по разделу 6. При первой установке запустите сразу.
+Запустите собранный образ и проверьте состояние.
 
 ```bash
 dc up -d --wait --wait-timeout 120 web
@@ -144,8 +148,11 @@ fi
 
 ```bash
 curl -fsS --connect-to "$ip:8443:127.0.0.1:8443" "https://$ip:8443/healthz/"
-curl -fsS --connect-to "$ip:8443:127.0.0.1:8443" "https://$ip:8443/accounts/login/" | grep -q 'Вход в Boardlog'
+curl -fsS --connect-to "$ip:8443:127.0.0.1:8443" "https://$ip:8443/accounts/login/" | grep 'Вход в Boardlog' >/dev/null
 curl -fsS --connect-to "$ip:443:127.0.0.1:443" -o /dev/null -w '%{http_code}\n' "https://$ip/"
+if [[ -e "$base/current" || -L "$base/current" ]]; then
+    [[ -L "$base/current" && $(readlink "$base/current") == "$base/releases/"* ]]
+fi
 ln -sfnT "$release" "$base/current"
 dc logs --tail 60 web
 docker stats --no-stream "$(dc ps -q web)"
@@ -202,7 +209,8 @@ with tempfile.TemporaryDirectory() as tmp:
         shutil.copyfileobj(copy, sys.stdout.buffer)
 ' > "$backup/boardingys.sqlite3"
 docker cp "$(dc ps -q web):/data/.django-secret-key" "$backup/.django-secret-key"
-test -s "$backup/boardingys.sqlite3" && test -s "$backup/.django-secret-key"
+test -s "$backup/boardingys.sqlite3"
+test -s "$backup/.django-secret-key"
 ```
 
 Для обновления выполните `git pull --ff-only` в проверенной ветке на ноутбуке, повторите упаковку и запуск нового релиза из разделов 2–4 с тем же IP, проектом и томом. Сохраняйте предыдущий релиз и резервную копию. При ошибках проверьте совместимость схемы до отката. Не восстанавливайте старую БД поверх новых данных без согласования. Не применяйте `down -v`, `docker system prune` или команды остановки других приложений.
