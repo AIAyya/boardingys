@@ -147,9 +147,9 @@ fi
 Не удаляйте каталог релиза, на который ссылается Nginx. Передача `Host` вместе с портом нужна для CSRF. Приложение использует WSGI, WebSocket ему не требуется.
 
 ```bash
-curl -fsS --connect-to "$ip:8443:127.0.0.1:8443" "https://$ip:8443/healthz/"
-curl -fsS --connect-to "$ip:8443:127.0.0.1:8443" "https://$ip:8443/accounts/login/" | grep 'Вход в Boardlog' >/dev/null
-curl -fsS --connect-to "$ip:443:127.0.0.1:443" -o /dev/null -w '%{http_code}\n' "https://$ip/"
+curl -fsS --noproxy "$ip" --connect-to "$ip:8443:127.0.0.1:8443" "https://$ip:8443/healthz/"
+curl -fsS --noproxy "$ip" --connect-to "$ip:8443:127.0.0.1:8443" "https://$ip:8443/accounts/login/" | grep 'Вход в Boardlog' >/dev/null
+curl -fsS --noproxy "$ip" --connect-to "$ip:443:127.0.0.1:443" -o /dev/null -w '%{http_code}\n' "https://$ip/"
 if [[ -e "$base/current" || -L "$base/current" ]]; then
     [[ -L "$base/current" && $(readlink "$base/current") == "$base/releases/"* ]]
 fi
